@@ -19,6 +19,7 @@ import (
 // getAll
 // @Summary Get All Passenger
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Passengers
 // @Produce json
 // @Param page query integer false "Page number, default 1"
@@ -92,6 +93,7 @@ type CreatePassengerRequest struct {
 // create passanger
 // @Summary Create Passenger
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Passengers
 // @Produce json
 // @Accept json
@@ -194,6 +196,7 @@ type UpdatePassengerRequest struct {
 // update passenger
 // @Summary Update Passenger
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Passengers
 // @Produce json
 // @Accept json
@@ -288,6 +291,7 @@ func UpdatePassenger(c *gin.Context) {
 // delete passanger
 // @Summary Delete Passenger
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Passengers
 // @Produce json
 // @Param id path int true "id"

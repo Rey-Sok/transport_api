@@ -37,6 +37,11 @@ const docTemplate = `{
         },
         "/api/v1/bookings": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.\nDate filters the departure day in Cambodia.",
                 "produces": [
                     "application/json"
@@ -126,6 +131,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: PASSENGER.\nAll seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.",
                 "consumes": [
                     "application/json"
@@ -190,6 +200,11 @@ const docTemplate = `{
         },
         "/api/v1/bookings/check-in": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF, ADMIN or assigned DRIVER.\nUse a booking code to check in all active seats on a confirmed booking.",
                 "consumes": [
                     "application/json"
@@ -254,6 +269,11 @@ const docTemplate = `{
         },
         "/api/v1/bookings/my": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: PASSENGER.",
                 "produces": [
                     "application/json"
@@ -327,6 +347,11 @@ const docTemplate = `{
         },
         "/api/v1/bookings/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Owner, STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -386,6 +411,11 @@ const docTemplate = `{
         },
         "/api/v1/bookings/{id}/cancel": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Owner, STAFF or ADMIN.\nCancellation requires at least 24 hours before departure. Unreconciled payments block cancellation; automated refunds are not implemented.",
                 "consumes": [
                     "application/json"
@@ -456,6 +486,11 @@ const docTemplate = `{
         },
         "/api/v1/change-password": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Authenticated.",
                 "consumes": [
                     "application/json"
@@ -508,6 +543,11 @@ const docTemplate = `{
         },
         "/api/v1/driver/trips": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: DRIVER.",
                 "produces": [
                     "application/json"
@@ -581,6 +621,11 @@ const docTemplate = `{
         },
         "/api/v1/driver/trips/{id}/complete": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: DRIVER.",
                 "produces": [
                     "application/json"
@@ -640,6 +685,11 @@ const docTemplate = `{
         },
         "/api/v1/driver/trips/{id}/passengers": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: DRIVER.",
                 "produces": [
                     "application/json"
@@ -702,6 +752,11 @@ const docTemplate = `{
         },
         "/api/v1/driver/trips/{id}/start": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: DRIVER.",
                 "produces": [
                     "application/json"
@@ -761,6 +816,11 @@ const docTemplate = `{
         },
         "/api/v1/drivers": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -834,6 +894,11 @@ const docTemplate = `{
         },
         "/api/v1/drivers/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -978,6 +1043,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.\nname, latitude, and longitude are required.",
                 "consumes": [
                     "application/json"
@@ -1042,6 +1112,11 @@ const docTemplate = `{
         },
         "/api/v1/locations/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -1111,6 +1186,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1210,6 +1290,11 @@ const docTemplate = `{
         },
         "/api/v1/logout": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Authenticated.",
                 "consumes": [
                     "application/json"
@@ -1262,6 +1347,11 @@ const docTemplate = `{
         },
         "/api/v1/me": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Authenticated.",
                 "produces": [
                     "application/json"
@@ -1292,6 +1382,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Authenticated.",
                 "consumes": [
                     "application/json"
@@ -1344,6 +1439,11 @@ const docTemplate = `{
         },
         "/api/v1/passenger": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -1408,6 +1508,11 @@ const docTemplate = `{
         },
         "/api/v1/passenger/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -1477,6 +1582,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1524,6 +1634,11 @@ const docTemplate = `{
         },
         "/api/v1/passengers": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1591,6 +1706,11 @@ const docTemplate = `{
         },
         "/api/v1/payment-methods": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: Authenticated.",
                 "produces": [
                     "application/json"
@@ -1638,6 +1758,11 @@ const docTemplate = `{
         },
         "/api/v1/permissions": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1814,6 +1939,11 @@ const docTemplate = `{
         },
         "/api/v1/roles": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1861,6 +1991,11 @@ const docTemplate = `{
         },
         "/api/v1/roles/{id}/permissions": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -1921,6 +2056,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2072,6 +2212,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.\norigin_id, destination_id, distance_km, and estimated_duration_minutes are required.",
                 "consumes": [
                     "application/json"
@@ -2181,6 +2326,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2252,6 +2402,11 @@ const docTemplate = `{
         },
         "/api/v1/routes/{id}/status": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2371,6 +2526,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2442,6 +2602,11 @@ const docTemplate = `{
         },
         "/api/v1/routes/{id}/stops/{stopId}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2518,6 +2683,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -2572,6 +2742,11 @@ const docTemplate = `{
         },
         "/api/v1/staff": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -2649,6 +2824,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2713,6 +2893,11 @@ const docTemplate = `{
         },
         "/api/v1/staff/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -2770,6 +2955,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2841,6 +3031,11 @@ const docTemplate = `{
         },
         "/api/v1/staff/{id}/reset-password": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2900,6 +3095,11 @@ const docTemplate = `{
         },
         "/api/v1/staff/{id}/status": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -2971,6 +3171,11 @@ const docTemplate = `{
         },
         "/api/v1/trips": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -3066,6 +3271,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -3258,6 +3468,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -3329,6 +3544,11 @@ const docTemplate = `{
         },
         "/api/v1/trips/{id}/cancel": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -3449,6 +3669,11 @@ const docTemplate = `{
         },
         "/api/v1/trips/{id}/seats/hold": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: PASSENGER.\nHold all requested seat IDs atomically for 10 minutes or until departure, whichever is earlier.",
                 "consumes": [
                     "application/json"
@@ -3518,6 +3743,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: PASSENGER.",
                 "produces": [
                     "application/json"
@@ -3577,6 +3807,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicle-types": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -3622,6 +3857,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -3686,6 +3926,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicle-types/{id}": {
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -3755,6 +4000,11 @@ const docTemplate = `{
                 }
             },
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -3802,6 +4052,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -3885,6 +4140,11 @@ const docTemplate = `{
                 }
             },
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.\nvehicle_type_id, license_plate, and seat_capacity are required. Seats are created separately.",
                 "consumes": [
                     "application/json"
@@ -3949,6 +4209,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles/{id}": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -4006,6 +4271,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -4077,6 +4347,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles/{id}/seats": {
             "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: STAFF or ADMIN.",
                 "produces": [
                     "application/json"
@@ -4137,6 +4412,11 @@ const docTemplate = `{
                 }
             },
             "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -4211,6 +4491,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles/{id}/seats/generate": {
             "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "consumes": [
                     "application/json"
@@ -4285,6 +4570,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles/{id}/seats/{seatId}": {
             "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.",
                 "produces": [
                     "application/json"
@@ -4339,6 +4629,11 @@ const docTemplate = `{
         },
         "/api/v1/vehicles/{id}/status": {
             "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
                 "description": "Access: ADMIN.\nStatus must be AVAILABLE, MAINTENANCE, or RETIRED.",
                 "consumes": [
                     "application/json"
@@ -5923,6 +6218,14 @@ const docTemplate = `{
             }
         }
     },
+    "securityDefinitions": {
+        "BearerAuth": {
+            "description": "Paste your access token, with or without the Bearer prefix.",
+            "type": "apiKey",
+            "name": "Authorization",
+            "in": "header"
+        }
+    },
     "tags": [
         {
             "description": "Passenger and staff sign-in, profiles, tokens, and password recovery.",
@@ -5994,7 +6297,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "Transport API",
-	Description:      "REST API for transport management, including authentication, routes, vehicles, trips, and bookings.",
+	Description:      "REST API for transport management, including authentication, routes, vehicles, trips, and bookings.\n\nUse the Authorize button to enter an access token and try protected endpoints.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

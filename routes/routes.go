@@ -2,6 +2,7 @@ package routes
 
 import (
 	"log"
+	"net/http"
 	"transport_api/config"
 	_ "transport_api/docs"
 	"transport_api/handlers"
@@ -12,12 +13,51 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+const swaggerInitializer = `
+window.onload = function () {
+  window.ui = SwaggerUIBundle({
+    url: "doc.json",
+    dom_id: "#swagger-ui",
+    validatorUrl: null,
+    oauth2RedirectUrl: window.location.protocol + "//" + window.location.host +
+      window.location.pathname.split("/").slice(0, -1).join("/") + "/oauth2-redirect.html",
+    persistAuthorization: false,
+    presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+    plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+    layout: "StandaloneLayout",
+    docExpansion: "list",
+    deepLinking: true,
+    defaultModelsExpandDepth: -1,
+    requestInterceptor: function (request) {
+      const headers = request.headers || {};
+      const key = Object.keys(headers).find(function (name) {
+        return name.toLowerCase() === "authorization";
+      });
+      if (key && typeof headers[key] === "string") {
+        const token = headers[key].trim();
+        if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) {
+          headers[key] = "Bearer " + token;
+        }
+      }
+      return request;
+    }
+  });
+};
+`
+
 func registerSwagger(route *gin.Engine) {
-	route.GET("/swagger/*any", ginSwagger.WrapHandler(
+	swagger := ginSwagger.WrapHandler(
 		swaggerFiles.Handler,
-		ginSwagger.DocExpansion("none"),
+		ginSwagger.DocExpansion("list"),
 		ginSwagger.DefaultModelsExpandDepth(-1),
-	))
+	)
+	route.GET("/swagger/*any", func(c *gin.Context) {
+		if c.Param("any") == "/swagger-initializer.js" {
+			c.Data(http.StatusOK, "application/javascript; charset=utf-8", []byte(swaggerInitializer))
+			return
+		}
+		swagger(c)
+	})
 }
 
 func SetupRoutes(route *gin.Engine) {

@@ -11,6 +11,7 @@ import (
 // GetPaymentMethods lists methods enabled by the operator.
 // @Summary Get Payment Methods
 // @Description Access: Authenticated.
+// @Security BearerAuth
 // @Tags Payments
 // @Produce json
 // @Success 200 {object} pkg.Response{data=[]models.PaymentMethod} "Success"

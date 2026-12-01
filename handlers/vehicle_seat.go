@@ -85,6 +85,7 @@ func vehicleError(c *gin.Context, err error) {
 
 // @Summary Get All Vehicle Types
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Success 200 {object} pkg.Response{data=[]models.VehicleType} "Success"
@@ -105,6 +106,7 @@ func GetAllVehicleTypes(c *gin.Context) {
 
 // @Summary Create Vehicle Type
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Accept json
@@ -130,6 +132,7 @@ func CreateVehicleType(c *gin.Context) {
 
 // @Summary Update Vehicle Type
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Accept json
@@ -181,6 +184,7 @@ func UpdateVehicleType(c *gin.Context) {
 
 // @Summary Delete Vehicle Type
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Param id path int true "id"
@@ -244,6 +248,7 @@ func vehicleStatus(value string, allowOnTrip bool) (models.VehicleStatus, bool) 
 
 // @Summary Get All Vehicles
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Param status query string false "Status filter"
@@ -304,6 +309,7 @@ func GetAllVehicles(c *gin.Context) {
 
 // @Summary Get Vehicle By ID
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Param id path int true "id"
@@ -379,6 +385,7 @@ func vehicleUpdates(req vehicleRequest, create bool) (map[string]any, error) {
 
 // @Summary Create Vehicle
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Description vehicle_type_id, license_plate, and seat_capacity are required. Seats are created separately.
 // @Tags Vehicles
 // @Produce json
@@ -420,6 +427,7 @@ func CreateVehicle(c *gin.Context) {
 
 // @Summary Update Vehicle
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicles
 // @Produce json
 // @Accept json
@@ -474,6 +482,7 @@ func UpdateVehicle(c *gin.Context) {
 
 // @Summary Update Vehicle Status
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Description Status must be AVAILABLE, MAINTENANCE, or RETIRED.
 // @Tags Vehicles
 // @Produce json
@@ -522,6 +531,7 @@ func UpdateVehicleStatus(c *gin.Context) {
 
 // @Summary Get Vehicle Seats
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Vehicle seats
 // @Produce json
 // @Param id path int true "id"
@@ -590,6 +600,7 @@ func seatColumnName(column int) string {
 
 // @Summary Generate Vehicle Seats
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicle seats
 // @Produce json
 // @Accept json
@@ -669,6 +680,7 @@ func validateSeats(input []seatInput) error {
 // ReplaceVehicleSeats keeps identical seats, preserving their IDs and trip history.
 // @Summary Replace Vehicle Seats
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicle seats
 // @Produce json
 // @Accept json
@@ -757,6 +769,7 @@ func ReplaceVehicleSeats(c *gin.Context) {
 
 // @Summary Delete Vehicle Seat
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Vehicle seats
 // @Produce json
 // @Param id path int true "id"

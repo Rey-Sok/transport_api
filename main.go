@@ -49,7 +49,7 @@ import (
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization
-// @description Enter Bearer followed by your access token.
+// @description Paste your access token, with or without the Bearer prefix.
 func main() {
 	// connections database
 	config.ConnectDatabase()

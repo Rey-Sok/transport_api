@@ -100,6 +100,7 @@ func expireUnpaidBookings(tx *gorm.DB, tripID int, now time.Time) error {
 // CreateBooking attaches the passenger's unexpired holds to one pending booking.
 // @Summary Create Booking
 // @Description Access: PASSENGER.
+// @Security BearerAuth
 // @Description All seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.
 // @Tags Bookings
 // @Produce json
@@ -211,6 +212,7 @@ func validBookingStatus(s string) bool {
 // GetMyBookings returns only the authenticated passenger's booking history.
 // @Summary Get My Bookings
 // @Description Access: PASSENGER.
+// @Security BearerAuth
 // @Tags Bookings
 // @Produce json
 // @Param status query string false "Status filter"
@@ -258,6 +260,7 @@ func GetMyBookings(c *gin.Context) {
 // GetAllBookings provides staff with a filtered booking list.
 // @Summary Get All Bookings
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Description Date filters the departure day in Cambodia.
 // @Tags Bookings
 // @Produce json

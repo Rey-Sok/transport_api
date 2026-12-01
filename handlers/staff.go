@@ -146,6 +146,7 @@ func staffLicense(number, expiry *string) (string, time.Time, error) {
 // GetAllStaff supports role and account-status filtering with pagination.
 // @Summary Get All Staff
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Param role query string false "Role filter"
@@ -197,6 +198,7 @@ func GetAllStaff(c *gin.Context) {
 
 // @Summary Get Staff By ID
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Param id path int true "id"
@@ -221,6 +223,7 @@ func GetStaffByID(c *gin.Context) {
 // CreateStaff inserts both records in the same transaction for drivers.
 // @Summary Create Staff
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Accept json
@@ -292,6 +295,7 @@ func CreateStaff(c *gin.Context) {
 // UpdateStaff preserves old driver records because trips reference them.
 // @Summary Update Staff
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Accept json
@@ -418,6 +422,7 @@ func UpdateStaff(c *gin.Context) {
 // UpdateStaffStatus revokes tokens and bumps the access-token version on suspension.
 // @Summary Update Staff Status
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Accept json
@@ -470,6 +475,7 @@ func UpdateStaffStatus(c *gin.Context) {
 // ResetStaffPassword invalidates access, refresh, and outstanding reset tokens atomically.
 // @Summary Reset Staff Password
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Staff
 // @Produce json
 // @Accept json
@@ -563,6 +569,7 @@ func (h *AuthHandler) RequireStaff() gin.HandlerFunc {
 
 // @Summary Get All Drivers
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Drivers
 // @Produce json
 // @Param status query string false "Status filter"
@@ -606,6 +613,7 @@ func GetAllDrivers(c *gin.Context) {
 
 // @Summary Get Driver By ID
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Drivers
 // @Produce json
 // @Param id path int true "id"

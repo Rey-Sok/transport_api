@@ -66,6 +66,7 @@ func bookingOwnerAllowed(booking models.Booking, userType string, userID int) bo
 // GetBookingByID includes seat details without exposing other passengers' bookings.
 // @Summary Get Booking By ID
 // @Description Access: Owner, STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Bookings
 // @Produce json
 // @Param id path int true "id"
@@ -122,6 +123,7 @@ func (h *AuthHandler) GetBookingByID(c *gin.Context) {
 // CancelBooking never claims a refund unless it has already been reconciled.
 // @Summary Cancel Booking
 // @Description Access: Owner, STAFF or ADMIN.
+// @Security BearerAuth
 // @Description Cancellation requires at least 24 hours before departure. Unreconciled payments block cancellation; automated refunds are not implemented.
 // @Tags Bookings
 // @Produce json

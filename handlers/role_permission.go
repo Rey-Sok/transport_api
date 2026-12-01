@@ -51,6 +51,7 @@ func rolePermissionError(c *gin.Context, err error) {
 // GetAllRoles returns the roles used by staff accounts.
 // @Summary Get All Roles
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Roles and permissions
 // @Produce json
 // @Success 200 {object} pkg.Response{data=[]models.Role} "Success"
@@ -89,6 +90,7 @@ func rolePermissions(db *gorm.DB, roleID int) ([]models.Permission, error) {
 // GetRolePermissions reads the current assignments directly from PostgreSQL.
 // @Summary Get Role Permissions
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Roles and permissions
 // @Produce json
 // @Param id path int true "id"
@@ -118,6 +120,7 @@ func GetRolePermissions(c *gin.Context) {
 // UpdateRolePermissions replaces the complete set atomically, including an empty set.
 // @Summary Update Role Permissions
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Roles and permissions
 // @Produce json
 // @Accept json
@@ -199,6 +202,7 @@ func UpdateRolePermissions(c *gin.Context) {
 // GetAllPermissions groups the available permissions by their module.
 // @Summary Get All Permissions
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Roles and permissions
 // @Produce json
 // @Success 200 {object} pkg.Response "Success"

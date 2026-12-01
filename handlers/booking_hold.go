@@ -43,6 +43,7 @@ func holdPassengerID(c *gin.Context) (int, bool) {
 // HoldTripSeats locks the trip before conditionally claiming every selected seat.
 // @Summary Hold Trip Seats
 // @Description Access: PASSENGER.
+// @Security BearerAuth
 // @Description Hold all requested seat IDs atomically for 10 minutes or until departure, whichever is earlier.
 // @Tags Bookings
 // @Produce json
@@ -118,6 +119,7 @@ func HoldTripSeats(c *gin.Context) {
 // ReleaseTripSeatHolds never releases seats already attached to an active booking.
 // @Summary Release Trip Seat Holds
 // @Description Access: PASSENGER.
+// @Security BearerAuth
 // @Tags Bookings
 // @Produce json
 // @Param id path int true "id"

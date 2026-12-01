@@ -160,6 +160,7 @@ func GetAllLocations(c *gin.Context) {
 
 // @Summary Create Location
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Description name, latitude, and longitude are required.
 // @Tags Locations
 // @Produce json
@@ -191,6 +192,7 @@ func CreateLocation(c *gin.Context) {
 
 // @Summary Update Location
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Locations
 // @Produce json
 // @Accept json
@@ -236,6 +238,7 @@ func UpdateLocation(c *gin.Context) {
 
 // @Summary Delete Location
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Locations
 // @Produce json
 // @Param id path int true "id"
@@ -438,6 +441,7 @@ func routeUpdates(req routeRequest, create bool) (map[string]any, error) {
 
 // @Summary Create Route
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Description origin_id, destination_id, distance_km, and estimated_duration_minutes are required.
 // @Tags Routes
 // @Produce json
@@ -475,6 +479,7 @@ func CreateRoute(c *gin.Context) {
 
 // @Summary Update Route
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Routes
 // @Produce json
 // @Accept json
@@ -534,6 +539,7 @@ func UpdateRoute(c *gin.Context) {
 
 // @Summary Update Route Status
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Routes
 // @Produce json
 // @Accept json
@@ -655,6 +661,7 @@ func stopUpdates(req routeStopRequest, create bool) (map[string]any, error) {
 
 // @Summary Create Route Stop
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Route stops
 // @Produce json
 // @Accept json
@@ -705,6 +712,7 @@ func CreateRouteStop(c *gin.Context) {
 
 // @Summary Update Route Stop
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Route stops
 // @Produce json
 // @Accept json
@@ -759,6 +767,7 @@ func UpdateRouteStop(c *gin.Context) {
 // The row lock prevents a booking from being inserted while the stop is deleted.
 // @Summary Delete Route Stop
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Route stops
 // @Produce json
 // @Param id path int true "id"

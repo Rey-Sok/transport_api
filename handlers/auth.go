@@ -570,6 +570,7 @@ func authRefreshOwner(rt *models.RefreshToken) (string, int) {
 // Idempotent: an unknown or already revoked token is not an error.
 // @Summary Logout
 // @Description Access: Authenticated.
+// @Security BearerAuth
 // @Tags Authentication
 // @Produce json
 // @Accept json
@@ -606,6 +607,7 @@ func (h *AuthHandler) Logout(c *gin.Context) {
 
 // @Summary Get Profile
 // @Description Access: Authenticated.
+// @Security BearerAuth
 // @Tags Authentication
 // @Produce json
 // @Success 200 {object} handlers.SwaggerAuthResponse "Success"
@@ -654,6 +656,7 @@ func (h *AuthHandler) loadProfile(userType string, userID int) (any, error) {
 
 // @Summary Update Profile
 // @Description Access: Authenticated.
+// @Security BearerAuth
 // @Tags Authentication
 // @Produce json
 // @Accept json
@@ -731,6 +734,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 
 // @Summary Change Password
 // @Description Access: Authenticated.
+// @Security BearerAuth
 // @Tags Authentication
 // @Produce json
 // @Accept json

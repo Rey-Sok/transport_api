@@ -29,9 +29,11 @@ health endpoint is `/` and Swagger UI is `/swagger/index.html`.
 ## Swagger
 
 Start the server and open `/swagger/index.html`. Click **Authorize** and paste
-`Bearer <access_token>` to try protected endpoints. Public endpoints do not
+the access token to try protected endpoints; Swagger adds the `Bearer` prefix.
+Entering `Bearer <access_token>` also works. Public endpoints do not
 require a token; role and ownership checks still apply to protected endpoints.
-Endpoints are grouped by tag and collapsed by default.
+API groups are expanded to show endpoints by default; click an endpoint to see
+its details and request body.
 After changing handler annotations, regenerate the OpenAPI files with
 `swag init -g main.go --parseInternal` using swag v1.16.4. Install that
 generator with `go install github.com/swaggo/swag/cmd/swag@v1.16.4` if needed.

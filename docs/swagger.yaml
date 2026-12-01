@@ -990,8 +990,10 @@ definitions:
     type: object
 info:
   contact: {}
-  description: REST API for transport management, including authentication, routes,
-    vehicles, trips, and bookings.
+  description: |-
+    REST API for transport management, including authentication, routes, vehicles, trips, and bookings.
+
+    Use the Authorize button to enter an access token and try protected endpoints.
   title: Transport API
   version: "1.0"
 paths:
@@ -1064,6 +1066,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Bookings
       tags:
       - Bookings
@@ -1104,6 +1108,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Booking
       tags:
       - Bookings
@@ -1140,6 +1146,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Booking By ID
       tags:
       - Bookings
@@ -1185,6 +1193,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Cancel Booking
       tags:
       - Bookings
@@ -1226,6 +1236,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Check In Booking
       tags:
       - Bookings
@@ -1271,6 +1283,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get My Bookings
       tags:
       - Bookings
@@ -1305,6 +1319,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Change Password
       tags:
       - Authentication
@@ -1350,6 +1366,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get My Trips
       tags:
       - Driver trips
@@ -1386,6 +1404,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Complete Trip
       tags:
       - Driver trips
@@ -1424,6 +1444,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Trip Passengers
       tags:
       - Driver trips
@@ -1460,6 +1482,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Start Trip
       tags:
       - Driver trips
@@ -1505,6 +1529,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Drivers
       tags:
       - Drivers
@@ -1549,6 +1575,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Driver By ID
       tags:
       - Drivers
@@ -1636,6 +1664,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Location
       tags:
       - Locations
@@ -1667,6 +1697,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Location
       tags:
       - Locations
@@ -1710,6 +1742,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Location
       tags:
       - Locations
@@ -1775,6 +1809,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Logout
       tags:
       - Authentication
@@ -1796,6 +1832,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Profile
       tags:
       - Authentication
@@ -1829,6 +1867,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Profile
       tags:
       - Authentication
@@ -1868,6 +1908,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Passenger
       tags:
       - Passengers
@@ -1899,6 +1941,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Passenger
       tags:
       - Passengers
@@ -1942,6 +1986,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Passenger
       tags:
       - Passengers
@@ -1983,6 +2029,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Passenger
       tags:
       - Passengers
@@ -2011,6 +2059,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Payment Methods
       tags:
       - Payments
@@ -2032,6 +2082,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Permissions
       tags:
       - Roles and permissions
@@ -2148,6 +2200,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Roles
       tags:
       - Roles and permissions
@@ -2186,6 +2240,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Role Permissions
       tags:
       - Roles and permissions
@@ -2231,6 +2287,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Role Permissions
       tags:
       - Roles and permissions
@@ -2320,6 +2378,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Route
       tags:
       - Routes
@@ -2391,6 +2451,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Route
       tags:
       - Routes
@@ -2435,6 +2497,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Route Status
       tags:
       - Routes
@@ -2508,6 +2572,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Route Stop
       tags:
       - Route stops
@@ -2544,6 +2610,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Route Stop
       tags:
       - Route stops
@@ -2592,6 +2660,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Route Stop
       tags:
       - Route stops
@@ -2641,6 +2711,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Staff
       tags:
       - Staff
@@ -2679,6 +2751,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Staff
       tags:
       - Staff
@@ -2715,6 +2789,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Staff By ID
       tags:
       - Staff
@@ -2758,6 +2834,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Staff
       tags:
       - Staff
@@ -2797,6 +2875,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Reset Staff Password
       tags:
       - Staff
@@ -2841,6 +2921,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Staff Status
       tags:
       - Staff
@@ -2902,6 +2984,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Trips
       tags:
       - Trips
@@ -2940,6 +3024,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Trip
       tags:
       - Trips
@@ -3011,6 +3097,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Trip
       tags:
       - Trips
@@ -3054,6 +3142,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Cancel Trip
       tags:
       - Trips
@@ -3120,6 +3210,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Release Trip Seat Holds
       tags:
       - Bookings
@@ -3165,6 +3257,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Hold Trip Seats
       tags:
       - Bookings
@@ -3246,6 +3340,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Vehicle Types
       tags:
       - Vehicles
@@ -3284,6 +3380,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Vehicle Type
       tags:
       - Vehicles
@@ -3315,6 +3413,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Vehicle Type
       tags:
       - Vehicles
@@ -3358,6 +3458,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Vehicle Type
       tags:
       - Vehicles
@@ -3411,6 +3513,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get All Vehicles
       tags:
       - Vehicles
@@ -3451,6 +3555,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Create Vehicle
       tags:
       - Vehicles
@@ -3487,6 +3593,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Vehicle By ID
       tags:
       - Vehicles
@@ -3530,6 +3638,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Vehicle
       tags:
       - Vehicles
@@ -3568,6 +3678,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Get Vehicle Seats
       tags:
       - Vehicle seats
@@ -3613,6 +3725,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Replace Vehicle Seats
       tags:
       - Vehicle seats
@@ -3649,6 +3763,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Delete Vehicle Seat
       tags:
       - Vehicle seats
@@ -3695,6 +3811,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Generate Vehicle Seats
       tags:
       - Vehicle seats
@@ -3741,6 +3859,8 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
       summary: Update Vehicle Status
       tags:
       - Vehicles
@@ -3776,6 +3896,12 @@ paths:
       summary: Verify password reset OTP
       tags:
       - Authentication
+securityDefinitions:
+  BearerAuth:
+    description: Paste your access token, with or without the Bearer prefix.
+    in: header
+    name: Authorization
+    type: apiKey
 swagger: "2.0"
 tags:
 - description: Passenger and staff sign-in, profiles, tokens, and password recovery.

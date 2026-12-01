@@ -27,6 +27,7 @@ type SwaggerCheckInResult struct {
 // CheckInBooking checks every active seat together and restricts drivers to their own trip.
 // @Summary Check In Booking
 // @Description Access: STAFF, ADMIN or assigned DRIVER.
+// @Security BearerAuth
 // @Description Use a booking code to check in all active seats on a confirmed booking.
 // @Tags Bookings
 // @Produce json

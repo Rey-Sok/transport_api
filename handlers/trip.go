@@ -280,6 +280,7 @@ func GetTripSeats(c *gin.Context) {
 
 // @Summary Get All Trips
 // @Description Access: STAFF or ADMIN.
+// @Security BearerAuth
 // @Tags Trips
 // @Produce json
 // @Param date query string false "Date in YYYY-MM-DD, Cambodia time"
@@ -446,6 +447,7 @@ func createTripSeats(tx *gorm.DB, tripID, vehicleID int) error {
 
 // @Summary Create Trip
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Trips
 // @Produce json
 // @Accept json
@@ -503,6 +505,7 @@ func CreateTrip(c *gin.Context) {
 
 // @Summary Update Trip
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Trips
 // @Produce json
 // @Accept json
@@ -609,6 +612,7 @@ func UpdateTrip(c *gin.Context) {
 // CancelTrip refuses to simulate refunds or claim guest notifications were sent.
 // @Summary Cancel Trip
 // @Description Access: ADMIN.
+// @Security BearerAuth
 // @Tags Trips
 // @Produce json
 // @Accept json

@@ -87,6 +87,7 @@ func (h *AuthHandler) RequireDriver() gin.HandlerFunc {
 // GetMyTrips defaults to the beginning of today in Cambodia and includes future trips.
 // @Summary Get My Trips
 // @Description Access: DRIVER.
+// @Security BearerAuth
 // @Tags Driver trips
 // @Produce json
 // @Param date query string false "Date in YYYY-MM-DD, Cambodia time"
@@ -144,6 +145,7 @@ func GetMyTrips(c *gin.Context) {
 
 // @Summary Get Trip Passengers
 // @Description Access: DRIVER.
+// @Security BearerAuth
 // @Tags Driver trips
 // @Produce json
 // @Param id path int true "id"
@@ -251,6 +253,7 @@ func driverTripResources(tx *gorm.DB, trip models.Trip, starting bool) (models.V
 
 // @Summary Start Trip
 // @Description Access: DRIVER.
+// @Security BearerAuth
 // @Tags Driver trips
 // @Produce json
 // @Param id path int true "id"
@@ -311,6 +314,7 @@ func StartTrip(c *gin.Context) {
 
 // @Summary Complete Trip
 // @Description Access: DRIVER.
+// @Security BearerAuth
 // @Tags Driver trips
 // @Produce json
 // @Param id path int true "id"

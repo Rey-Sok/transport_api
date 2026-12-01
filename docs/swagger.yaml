@@ -1,0 +1,3810 @@
+basePath: /
+definitions:
+  handlers.CreatePassengerRequest:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      gender:
+        $ref: '#/definitions/models.Gender'
+      last_name:
+        type: string
+      nationality:
+        type: string
+      password:
+        minLength: 6
+        type: string
+      phone_number:
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - password
+    type: object
+  handlers.SwaggerAuthResponse:
+    properties:
+      data: {}
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  handlers.SwaggerBookingDetails:
+    properties:
+      booking:
+        $ref: '#/definitions/models.Booking'
+      seats:
+        items:
+          $ref: '#/definitions/handlers.bookingSeatDetail'
+        type: array
+    type: object
+  handlers.SwaggerCancellationRequest:
+    properties:
+      reason:
+        type: string
+    type: object
+  handlers.SwaggerCheckInRequest:
+    properties:
+      booking_code:
+        type: string
+    required:
+    - booking_code
+    type: object
+  handlers.SwaggerCheckInResult:
+    properties:
+      booking_code:
+        type: string
+      booking_id:
+        type: integer
+      checked_in_at:
+        type: string
+    type: object
+  handlers.SwaggerDriverDetails:
+    properties:
+      driver:
+        $ref: '#/definitions/handlers.staffView'
+      trip_meta:
+        $ref: '#/definitions/pkg.Meta'
+      trips:
+        items:
+          $ref: '#/definitions/models.Trip'
+        type: array
+    type: object
+  handlers.SwaggerErrorResponse:
+    properties:
+      code:
+        type: string
+      details:
+        type: string
+      error:
+        $ref: '#/definitions/pkg.ErrorInfo'
+      message:
+        type: string
+      success:
+        type: boolean
+    type: object
+  handlers.SwaggerHealthResponse:
+    properties:
+      message:
+        type: string
+      status:
+        type: string
+    type: object
+  handlers.SwaggerHoldResult:
+    properties:
+      expires_at:
+        type: string
+      seat_ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  handlers.SwaggerPasswordRequest:
+    properties:
+      new_password:
+        type: string
+    required:
+    - new_password
+    type: object
+  handlers.SwaggerReleaseResult:
+    properties:
+      released:
+        type: integer
+    type: object
+  handlers.SwaggerRouteDetails:
+    properties:
+      route:
+        $ref: '#/definitions/handlers.routeView'
+      stops:
+        items:
+          $ref: '#/definitions/handlers.routeStopView'
+        type: array
+    type: object
+  handlers.SwaggerSeatGenerateRequest:
+    properties:
+      columns:
+        type: integer
+      rows:
+        type: integer
+    required:
+    - columns
+    - rows
+    type: object
+  handlers.SwaggerSeatLayoutRequest:
+    properties:
+      seats:
+        items:
+          $ref: '#/definitions/handlers.seatInput'
+        type: array
+    type: object
+  handlers.SwaggerStatusRequest:
+    properties:
+      status:
+        type: string
+    required:
+    - status
+    type: object
+  handlers.SwaggerTripDetails:
+    properties:
+      route:
+        $ref: '#/definitions/handlers.routeView'
+      stops:
+        items:
+          $ref: '#/definitions/handlers.routeStopView'
+        type: array
+      trip:
+        $ref: '#/definitions/models.Trip'
+      vehicle:
+        $ref: '#/definitions/models.Vehicle'
+    type: object
+  handlers.UpdatePassengerRequest:
+    properties:
+      email:
+        type: string
+      first_name:
+        type: string
+      gender:
+        type: string
+      last_name:
+        type: string
+      nationality:
+        type: string
+      password:
+        type: string
+      phone_number:
+        type: string
+    type: object
+  handlers.authChangePasswordReq:
+    properties:
+      current_password:
+        type: string
+      new_password:
+        minLength: 8
+        type: string
+    required:
+    - current_password
+    - new_password
+    type: object
+  handlers.authForgotReq:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      user_type:
+        enum:
+        - passenger
+        - staff
+        type: string
+    required:
+    - email
+    - user_type
+    type: object
+  handlers.authLoginReq:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      user_type:
+        enum:
+        - passenger
+        - staff
+        type: string
+    required:
+    - email
+    - password
+    - user_type
+    type: object
+  handlers.authRefreshReq:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  handlers.authRegisterReq:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      first_name:
+        maxLength: 50
+        type: string
+      gender:
+        enum:
+        - MALE
+        - FEMALE
+        - OTHER
+        type: string
+      last_name:
+        maxLength: 50
+        type: string
+      nationality:
+        maxLength: 50
+        type: string
+      password:
+        minLength: 8
+        type: string
+      phone_number:
+        maxLength: 20
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - password
+    type: object
+  handlers.authResetReq:
+    properties:
+      new_password:
+        minLength: 8
+        type: string
+      reset_token:
+        type: string
+    required:
+    - new_password
+    - reset_token
+    type: object
+  handlers.authResponse:
+    properties:
+      tokens:
+        $ref: '#/definitions/handlers.authTokenPair'
+      user: {}
+    type: object
+  handlers.authTokenPair:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        description: access token lifetime in seconds
+        type: integer
+      refresh_token:
+        type: string
+      token_type:
+        type: string
+    type: object
+  handlers.authUpdateProfileReq:
+    properties:
+      first_name:
+        maxLength: 50
+        type: string
+      gender:
+        enum:
+        - MALE
+        - FEMALE
+        - OTHER
+        type: string
+      last_name:
+        maxLength: 50
+        type: string
+      nationality:
+        maxLength: 50
+        type: string
+      phone_number:
+        maxLength: 20
+        type: string
+      profile_image:
+        maxLength: 255
+        type: string
+    required:
+    - first_name
+    - last_name
+    type: object
+  handlers.bookingCreateRequest:
+    properties:
+      boarding_stop_id:
+        type: integer
+      dropoff_stop_id:
+        type: integer
+      seat_ids:
+        items:
+          type: integer
+        type: array
+      trip_id:
+        type: integer
+    type: object
+  handlers.bookingSeatDetail:
+    properties:
+      checked_in_at:
+        type: string
+      is_active:
+        type: boolean
+      price:
+        type: number
+      seat_id:
+        type: integer
+      seat_number:
+        type: string
+      trip_seat_id:
+        type: integer
+    type: object
+  handlers.driverPassenger:
+    properties:
+      boarding_stop_id:
+        type: integer
+      boarding_stop_name:
+        type: string
+      booking_code:
+        type: string
+      booking_id:
+        type: integer
+      dropoff_stop_id:
+        type: integer
+      dropoff_stop_name:
+        type: string
+      passenger_id:
+        type: integer
+      passenger_name:
+        type: string
+      passenger_phone:
+        type: string
+      seats:
+        items:
+          $ref: '#/definitions/handlers.driverPassengerSeat'
+        type: array
+    type: object
+  handlers.driverPassengerSeat:
+    properties:
+      booking_seat_id:
+        type: integer
+      checked_in:
+        type: boolean
+      checked_in_at:
+        type: string
+      seat_column:
+        type: integer
+      seat_id:
+        type: integer
+      seat_number:
+        type: string
+      seat_row:
+        type: integer
+    type: object
+  handlers.holdSeatsRequest:
+    properties:
+      seat_ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  handlers.locationRequest:
+    properties:
+      address:
+        maxLength: 255
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      name:
+        maxLength: 100
+        type: string
+      name_km:
+        maxLength: 100
+        type: string
+    type: object
+  handlers.rolePermissionsRequest:
+    properties:
+      permission_ids:
+        items:
+          type: integer
+        type: array
+    type: object
+  handlers.routeRequest:
+    properties:
+      destination_id:
+        type: integer
+      distance_km:
+        type: number
+      estimated_duration_minutes:
+        type: integer
+      origin_id:
+        type: integer
+    type: object
+  handlers.routeStopRequest:
+    properties:
+      address:
+        maxLength: 255
+        type: string
+      arrival_offset_minutes:
+        type: integer
+      google_place_id:
+        maxLength: 150
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      stop_name:
+        maxLength: 100
+        type: string
+      stop_order:
+        type: integer
+    type: object
+  handlers.routeStopView:
+    properties:
+      address:
+        type: string
+      arrival_offset_minutes:
+        type: number
+      google_place_id:
+        type: string
+      latitude:
+        type: number
+      longitude:
+        type: number
+      route_id:
+        type: integer
+      stop_id:
+        type: integer
+      stop_name:
+        type: string
+      stop_order:
+        type: integer
+    type: object
+  handlers.routeView:
+    properties:
+      destination_id:
+        type: integer
+      distance_km:
+        type: number
+      estimated_duration_minutes:
+        type: number
+      origin_id:
+        type: integer
+      route_id:
+        type: integer
+      status:
+        type: string
+    type: object
+  handlers.seatInput:
+    properties:
+      seat_column:
+        type: integer
+      seat_number:
+        type: string
+      seat_row:
+        type: integer
+    type: object
+  handlers.staffCreateRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      first_name:
+        maxLength: 50
+        type: string
+      last_name:
+        maxLength: 50
+        type: string
+      license_expiry:
+        type: string
+      license_number:
+        maxLength: 50
+        type: string
+      password:
+        type: string
+      phone_number:
+        maxLength: 20
+        type: string
+      role:
+        enum:
+        - STAFF
+        - DRIVER
+        type: string
+    required:
+    - email
+    - first_name
+    - last_name
+    - password
+    - role
+    type: object
+  handlers.staffUpdateRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      first_name:
+        maxLength: 50
+        type: string
+      last_name:
+        maxLength: 50
+        type: string
+      license_expiry:
+        type: string
+      license_number:
+        maxLength: 50
+        type: string
+      phone_number:
+        maxLength: 20
+        type: string
+      role:
+        enum:
+        - STAFF
+        - DRIVER
+        - ADMIN
+        type: string
+    type: object
+  handlers.staffView:
+    properties:
+      created_at:
+        type: string
+      driver_status:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      last_login_at:
+        type: string
+      last_name:
+        type: string
+      license_expiry:
+        type: string
+      license_number:
+        type: string
+      phone_number:
+        type: string
+      rating_avg:
+        type: number
+      role:
+        type: string
+      role_id:
+        type: integer
+      staff_id:
+        type: integer
+      status:
+        $ref: '#/definitions/models.AccountStatus'
+      updated_at:
+        type: string
+    type: object
+  handlers.tripCreateRequest:
+    properties:
+      departure_datetime:
+        type: string
+      discount_percent:
+        type: number
+      driver_id:
+        type: integer
+      route_id:
+        type: integer
+      ticket_price:
+        type: number
+      vehicle_id:
+        type: integer
+    required:
+    - departure_datetime
+    - driver_id
+    - route_id
+    - vehicle_id
+    type: object
+  handlers.tripSearchView:
+    properties:
+      arrival_datetime:
+        type: string
+      available_seats:
+        type: integer
+      departure_datetime:
+        type: string
+      destination_id:
+        type: integer
+      final_price:
+        type: number
+      origin_id:
+        type: integer
+      route_id:
+        type: integer
+      trip_id:
+        type: integer
+      vehicle_class:
+        type: string
+    type: object
+  handlers.tripSeatView:
+    properties:
+      seat_column:
+        type: integer
+      seat_id:
+        type: integer
+      seat_number:
+        type: string
+      seat_row:
+        type: integer
+      status:
+        type: string
+      trip_seat_id:
+        type: integer
+    type: object
+  handlers.tripUpdateRequest:
+    properties:
+      departure_datetime:
+        type: string
+      discount_percent:
+        type: number
+      driver_id:
+        type: integer
+      ticket_price:
+        type: number
+      vehicle_id:
+        type: integer
+    type: object
+  handlers.vehicleRequest:
+    properties:
+      facilities:
+        items:
+          type: string
+        type: array
+      image:
+        maxLength: 255
+        type: string
+      license_plate:
+        maxLength: 20
+        type: string
+      seat_capacity:
+        type: integer
+      vehicle_class:
+        type: string
+      vehicle_type_id:
+        type: integer
+    type: object
+  handlers.vehicleTypeRequest:
+    properties:
+      description:
+        maxLength: 255
+        type: string
+      type_name:
+        maxLength: 50
+        type: string
+    type: object
+  handlers.verifyResetOTPRequest:
+    properties:
+      email:
+        maxLength: 255
+        type: string
+      otp:
+        type: string
+      user_type:
+        enum:
+        - passenger
+        - staff
+        type: string
+    required:
+    - email
+    - otp
+    - user_type
+    type: object
+  handlers.verifyResetOTPResponse:
+    properties:
+      expires_in:
+        type: integer
+      reset_token:
+        type: string
+    type: object
+  models.AccountStatus:
+    enum:
+    - active
+    - inactive
+    - suspended
+    type: string
+    x-enum-varnames:
+    - AccountStatusActive
+    - AccountStatusInactive
+    - AccountStatusSuspended
+  models.AuthProvider:
+    enum:
+    - local
+    - google
+    type: string
+    x-enum-varnames:
+    - AuthProviderLocal
+    - AuthProviderGoogle
+  models.Booking:
+    properties:
+      boarding_stop_id:
+        type: integer
+      booking_code:
+        type: string
+      booking_date:
+        type: string
+      booking_id:
+        type: integer
+      booking_status:
+        $ref: '#/definitions/models.BookingStatus'
+      cancel_reason:
+        type: string
+      cancelled_at:
+        type: string
+      dropoff_stop_id:
+        type: integer
+      expires_at:
+        type: string
+      passenger_id:
+        type: integer
+      passenger_name:
+        type: string
+      passenger_phone:
+        type: string
+      qr_code:
+        type: string
+      staff_id:
+        type: integer
+      total_amount:
+        type: number
+      trip_id:
+        type: integer
+    type: object
+  models.BookingStatus:
+    enum:
+    - pending
+    - confirmed
+    - cancelled
+    - completed
+    - expired
+    type: string
+    x-enum-varnames:
+    - BookingStatusPending
+    - BookingStatusConfirmed
+    - BookingStatusCancelled
+    - BookingStatusCompleted
+    - BookingStatusExpired
+  models.Gender:
+    enum:
+    - MALE
+    - FEMALE
+    - OTHER
+    type: string
+    x-enum-varnames:
+    - GenderMale
+    - GenderFemale
+    - GenderOther
+  models.Location:
+    properties:
+      address:
+        type: string
+      latitude:
+        type: number
+      location_id:
+        type: integer
+      longitude:
+        type: number
+      name:
+        type: string
+      name_km:
+        type: string
+    type: object
+  models.Passenger:
+    properties:
+      auth_provider:
+        $ref: '#/definitions/models.AuthProvider'
+      auth_provider_id:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      first_name:
+        type: string
+      gender:
+        $ref: '#/definitions/models.Gender'
+      last_login_at:
+        type: string
+      last_name:
+        type: string
+      nationality:
+        type: string
+      passenger_id:
+        type: integer
+      phone_number:
+        type: string
+      profile_image:
+        type: string
+      status:
+        $ref: '#/definitions/models.AccountStatus'
+      updated_at:
+        type: string
+    type: object
+  models.PaymentMethod:
+    properties:
+      code:
+        type: string
+      is_active:
+        type: boolean
+      name:
+        type: string
+      payment_method_id:
+        type: integer
+    type: object
+  models.Permission:
+    properties:
+      action:
+        type: string
+      module:
+        type: string
+      permission_id:
+        type: integer
+      permission_name:
+        type: string
+    type: object
+  models.Role:
+    properties:
+      description:
+        type: string
+      role_id:
+        type: integer
+      role_name:
+        type: string
+    type: object
+  models.Seat:
+    properties:
+      seat_column:
+        type: integer
+      seat_id:
+        type: integer
+      seat_number:
+        type: string
+      seat_row:
+        type: integer
+      vehicle_id:
+        type: integer
+    type: object
+  models.Trip:
+    properties:
+      arrival_datetime:
+        type: string
+      created_at:
+        type: string
+      departure_datetime:
+        type: string
+      discount_percent:
+        type: number
+      driver_id:
+        type: integer
+      final_price:
+        description: generated column, read-only
+        type: number
+      route_id:
+        type: integer
+      status:
+        $ref: '#/definitions/models.TripStatus'
+      ticket_price:
+        type: number
+      trip_id:
+        type: integer
+      vehicle_id:
+        type: integer
+    type: object
+  models.TripStatus:
+    enum:
+    - scheduled
+    - boarding
+    - ongoing
+    - completed
+    - cancelled
+    type: string
+    x-enum-varnames:
+    - TripStatusScheduled
+    - TripStatusBoarding
+    - TripStatusOngoing
+    - TripStatusCompleted
+    - TripStatusCancelled
+  models.Vehicle:
+    properties:
+      created_at:
+        type: string
+      facilities:
+        items:
+          type: string
+        type: array
+      image:
+        type: string
+      license_plate:
+        type: string
+      seat_capacity:
+        type: integer
+      status:
+        $ref: '#/definitions/models.VehicleStatus'
+      vehicle_class:
+        $ref: '#/definitions/models.VehicleClass'
+      vehicle_id:
+        type: integer
+      vehicle_type_id:
+        type: integer
+    type: object
+  models.VehicleClass:
+    enum:
+    - normal
+    - vip
+    type: string
+    x-enum-varnames:
+    - VehicleClassNormal
+    - VehicleClassVIP
+  models.VehicleStatus:
+    enum:
+    - available
+    - on_trip
+    - maintenance
+    - retired
+    type: string
+    x-enum-varnames:
+    - VehicleStatusAvailable
+    - VehicleStatusOnTrip
+    - VehicleStatusMaintenance
+    - VehicleStatusRetired
+  models.VehicleType:
+    properties:
+      description:
+        type: string
+      type_name:
+        type: string
+      vehicle_type_id:
+        type: integer
+    type: object
+  pkg.ErrorInfo:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  pkg.Meta:
+    properties:
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  pkg.Response:
+    properties:
+      data: {}
+      error:
+        $ref: '#/definitions/pkg.ErrorInfo'
+      meta:
+        $ref: '#/definitions/pkg.Meta'
+      success:
+        type: boolean
+    type: object
+info:
+  contact: {}
+  description: REST API for transport management, including authentication, routes,
+    vehicles, trips, and bookings.
+  title: Transport API
+  version: "1.0"
+paths:
+  /:
+    get:
+      description: 'Access: Public.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerHealthResponse'
+      summary: Health
+      tags:
+      - Health
+  /api/v1/bookings:
+    get:
+      description: |-
+        Access: STAFF or ADMIN.
+        Date filters the departure day in Cambodia.
+      parameters:
+      - description: trip id
+        in: query
+        name: trip_id
+        type: integer
+      - description: Date in YYYY-MM-DD, Cambodia time
+        in: query
+        name: date
+        type: string
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Exact booking code
+        in: query
+        name: booking_code
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Booking'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Bookings
+      tags:
+      - Bookings
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: PASSENGER.
+        All seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.bookingCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Booking'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Booking
+      tags:
+      - Bookings
+  /api/v1/bookings/{id}:
+    get:
+      description: 'Access: Owner, STAFF or ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerBookingDetails'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Booking By ID
+      tags:
+      - Bookings
+  /api/v1/bookings/{id}/cancel:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: Owner, STAFF or ADMIN.
+        Cancellation requires at least 24 hours before departure. Unreconciled payments block cancellation; automated refunds are not implemented.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/handlers.SwaggerCancellationRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Booking'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Cancel Booking
+      tags:
+      - Bookings
+  /api/v1/bookings/check-in:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: STAFF, ADMIN or assigned DRIVER.
+        Use a booking code to check in all active seats on a confirmed booking.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerCheckInRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerCheckInResult'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Check In Booking
+      tags:
+      - Bookings
+  /api/v1/bookings/my:
+    get:
+      description: 'Access: PASSENGER.'
+      parameters:
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Booking'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get My Bookings
+      tags:
+      - Bookings
+  /api/v1/change-password:
+    patch:
+      consumes:
+      - application/json
+      description: 'Access: Authenticated.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authChangePasswordReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Change Password
+      tags:
+      - Authentication
+  /api/v1/driver/trips:
+    get:
+      description: 'Access: DRIVER.'
+      parameters:
+      - description: Date in YYYY-MM-DD, Cambodia time
+        in: query
+        name: date
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Trip'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get My Trips
+      tags:
+      - Driver trips
+  /api/v1/driver/trips/{id}/complete:
+    post:
+      description: 'Access: DRIVER.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Trip'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Complete Trip
+      tags:
+      - Driver trips
+  /api/v1/driver/trips/{id}/passengers:
+    get:
+      description: 'Access: DRIVER.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.driverPassenger'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Trip Passengers
+      tags:
+      - Driver trips
+  /api/v1/driver/trips/{id}/start:
+    post:
+      description: 'Access: DRIVER.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Trip'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Start Trip
+      tags:
+      - Driver trips
+  /api/v1/drivers:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.staffView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Drivers
+      tags:
+      - Drivers
+  /api/v1/drivers/{id}:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerDriverDetails'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Driver By ID
+      tags:
+      - Drivers
+  /api/v1/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Request a six-digit email OTP. The response is generic and requests
+        are limited to one per account per 60 seconds.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authForgotReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Forgot Password
+      tags:
+      - Authentication
+  /api/v1/locations:
+    get:
+      description: 'Access: Public.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Location'
+                  type: array
+              type: object
+      summary: Get All Locations
+      tags:
+      - Locations
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: ADMIN.
+        name, latitude, and longitude are required.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.locationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Location'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Location
+      tags:
+      - Locations
+  /api/v1/locations/{id}:
+    delete:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Delete Location
+      tags:
+      - Locations
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.locationRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Location'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Location
+      tags:
+      - Locations
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: Public.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authLoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/handlers.SwaggerAuthResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.authResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Login
+      tags:
+      - Authentication
+  /api/v1/logout:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: Authenticated.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authRefreshReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Logout
+      tags:
+      - Authentication
+  /api/v1/me:
+    get:
+      description: 'Access: Authenticated.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Profile
+      tags:
+      - Authentication
+    put:
+      consumes:
+      - application/json
+      description: 'Access: Authenticated.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authUpdateProfileReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Profile
+      tags:
+      - Authentication
+  /api/v1/passenger:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.CreatePassengerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Passenger'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Passenger
+      tags:
+      - Passengers
+  /api/v1/passenger/{id}:
+    delete:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Delete Passenger
+      tags:
+      - Passengers
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.UpdatePassengerRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Passenger'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Passenger
+      tags:
+      - Passengers
+  /api/v1/passengers:
+    get:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Passenger'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Passenger
+      tags:
+      - Passengers
+  /api/v1/payment-methods:
+    get:
+      description: 'Access: Authenticated.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.PaymentMethod'
+                  type: array
+              type: object
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Payment Methods
+      tags:
+      - Payments
+  /api/v1/permissions:
+    get:
+      description: 'Access: ADMIN.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Permissions
+      tags:
+      - Roles and permissions
+  /api/v1/refresh:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: Public.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authRefreshReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/handlers.SwaggerAuthResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.authTokenPair'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Refresh Token
+      tags:
+      - Authentication
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: Public.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authRegisterReq'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/handlers.SwaggerAuthResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.authResponse'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Register Passenger
+      tags:
+      - Authentication
+  /api/v1/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Reset using the single-use token returned by OTP verification.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.authResetReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/handlers.SwaggerAuthResponse'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Reset Password
+      tags:
+      - Authentication
+  /api/v1/roles:
+    get:
+      description: 'Access: ADMIN.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Role'
+                  type: array
+              type: object
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Roles
+      tags:
+      - Roles and permissions
+  /api/v1/roles/{id}/permissions:
+    get:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Permission'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Role Permissions
+      tags:
+      - Roles and permissions
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.rolePermissionsRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Permission'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Role Permissions
+      tags:
+      - Roles and permissions
+  /api/v1/routes:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: origin id
+        in: query
+        name: origin_id
+        type: integer
+      - description: destination id
+        in: query
+        name: destination_id
+        type: integer
+      - description: Origin name
+        in: query
+        name: origin
+        type: string
+      - description: Destination name
+        in: query
+        name: destination
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.routeView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Routes
+      tags:
+      - Routes
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: ADMIN.
+        origin_id, destination_id, distance_km, and estimated_duration_minutes are required.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.routeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.routeView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Route
+      tags:
+      - Routes
+  /api/v1/routes/{id}:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerRouteDetails'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Route By ID
+      tags:
+      - Routes
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.routeRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.routeView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Route
+      tags:
+      - Routes
+  /api/v1/routes/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerStatusRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.routeView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Route Status
+      tags:
+      - Routes
+  /api/v1/routes/{id}/stops:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.routeStopView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Route Stops
+      tags:
+      - Route stops
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.routeStopRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.routeStopView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Route Stop
+      tags:
+      - Route stops
+  /api/v1/routes/{id}/stops/{stopId}:
+    delete:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: stopId
+        in: path
+        name: stopId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Delete Route Stop
+      tags:
+      - Route stops
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.routeStopRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: stopId
+        in: path
+        name: stopId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.routeStopView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Route Stop
+      tags:
+      - Route stops
+  /api/v1/staff:
+    get:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Role filter
+        in: query
+        name: role
+        type: string
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.staffView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Staff
+      tags:
+      - Staff
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.staffCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.staffView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Staff
+      tags:
+      - Staff
+  /api/v1/staff/{id}:
+    get:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.staffView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Staff By ID
+      tags:
+      - Staff
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.staffUpdateRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.staffView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Staff
+      tags:
+      - Staff
+  /api/v1/staff/{id}/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerPasswordRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Reset Staff Password
+      tags:
+      - Staff
+  /api/v1/staff/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerStatusRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.staffView'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Staff Status
+      tags:
+      - Staff
+  /api/v1/trips:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: Date in YYYY-MM-DD, Cambodia time
+        in: query
+        name: date
+        type: string
+      - description: route id
+        in: query
+        name: route_id
+        type: integer
+      - description: vehicle id
+        in: query
+        name: vehicle_id
+        type: integer
+      - description: driver id
+        in: query
+        name: driver_id
+        type: integer
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Trip'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Trips
+      tags:
+      - Trips
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.tripCreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Trip'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Trip
+      tags:
+      - Trips
+  /api/v1/trips/{id}:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerTripDetails'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Trip By ID
+      tags:
+      - Trips
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.tripUpdateRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Trip'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Trip
+      tags:
+      - Trips
+  /api/v1/trips/{id}/cancel:
+    patch:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        schema:
+          $ref: '#/definitions/handlers.SwaggerCancellationRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Trip'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Cancel Trip
+      tags:
+      - Trips
+  /api/v1/trips/{id}/seats:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.tripSeatView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Trip Seats
+      tags:
+      - Trips
+  /api/v1/trips/{id}/seats/hold:
+    delete:
+      description: 'Access: PASSENGER.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerReleaseResult'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Release Trip Seat Holds
+      tags:
+      - Bookings
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: PASSENGER.
+        Hold all requested seat IDs atomically for 10 minutes or until departure, whichever is earlier.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.holdSeatsRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.SwaggerHoldResult'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Hold Trip Seats
+      tags:
+      - Bookings
+  /api/v1/trips/search:
+    get:
+      description: 'Access: Public.'
+      parameters:
+      - description: origin id
+        in: query
+        name: origin_id
+        required: true
+        type: integer
+      - description: destination id
+        in: query
+        name: destination_id
+        required: true
+        type: integer
+      - description: Date in YYYY-MM-DD, Cambodia time
+        in: query
+        name: date
+        required: true
+        type: string
+      - description: passengers
+        in: query
+        name: passengers
+        required: true
+        type: integer
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.tripSearchView'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Search Trips
+      tags:
+      - Trips
+  /api/v1/vehicle-types:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.VehicleType'
+                  type: array
+              type: object
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Vehicle Types
+      tags:
+      - Vehicles
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.vehicleTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.VehicleType'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Vehicle Type
+      tags:
+      - Vehicles
+  /api/v1/vehicle-types/{id}:
+    delete:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Delete Vehicle Type
+      tags:
+      - Vehicles
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.vehicleTypeRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.VehicleType'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Vehicle Type
+      tags:
+      - Vehicles
+  /api/v1/vehicles:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: Status filter
+        in: query
+        name: status
+        type: string
+      - description: Vehicle class
+        in: query
+        name: class
+        type: string
+      - description: vehicle type id
+        in: query
+        name: vehicle_type_id
+        type: integer
+      - description: Page number, default 1
+        in: query
+        name: page
+        type: integer
+      - description: Page size, default 10, maximum 100
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Vehicle'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get All Vehicles
+      tags:
+      - Vehicles
+    post:
+      consumes:
+      - application/json
+      description: |-
+        Access: ADMIN.
+        vehicle_type_id, license_plate, and seat_capacity are required. Seats are created separately.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.vehicleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Vehicle'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Create Vehicle
+      tags:
+      - Vehicles
+  /api/v1/vehicles/{id}:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Vehicle'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Vehicle By ID
+      tags:
+      - Vehicles
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.vehicleRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Vehicle'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Vehicle
+      tags:
+      - Vehicles
+  /api/v1/vehicles/{id}/seats:
+    get:
+      description: 'Access: STAFF or ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Seat'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Get Vehicle Seats
+      tags:
+      - Vehicle seats
+    put:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerSeatLayoutRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Seat'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Replace Vehicle Seats
+      tags:
+      - Vehicle seats
+  /api/v1/vehicles/{id}/seats/{seatId}:
+    delete:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: seatId
+        in: path
+        name: seatId
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: '#/definitions/pkg.Response'
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Delete Vehicle Seat
+      tags:
+      - Vehicle seats
+  /api/v1/vehicles/{id}/seats/generate:
+    post:
+      consumes:
+      - application/json
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerSeatGenerateRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/models.Seat'
+                  type: array
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Generate Vehicle Seats
+      tags:
+      - Vehicle seats
+  /api/v1/vehicles/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: |-
+        Access: ADMIN.
+        Status must be AVAILABLE, MAINTENANCE, or RETIRED.
+      parameters:
+      - description: Request body
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.SwaggerStatusRequest'
+      - description: id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Vehicle'
+              type: object
+        "400":
+          description: Invalid request
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Update Vehicle Status
+      tags:
+      - Vehicles
+  /api/v1/verify-reset-otp:
+    post:
+      consumes:
+      - application/json
+      description: Verify the emailed six-digit code and receive a temporary reset
+        token.
+      parameters:
+      - description: Email, user type, and six-digit OTP
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.verifyResetOTPRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Verified
+          schema:
+            allOf:
+            - $ref: '#/definitions/handlers.SwaggerAuthResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.verifyResetOTPResponse'
+              type: object
+        "400":
+          description: Invalid or expired OTP
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      summary: Verify password reset OTP
+      tags:
+      - Authentication
+swagger: "2.0"
+tags:
+- description: Passenger and staff sign-in, profiles, tokens, and password recovery.
+  name: Authentication
+- description: Create and manage passenger bookings, seat holds, and check-ins.
+  name: Bookings
+- description: Browse staff drivers and their trip history.
+  name: Drivers
+- description: View and update trips assigned to the authenticated driver.
+  name: Driver trips
+- description: Service availability check.
+  name: Health
+- description: Browse and manage transport locations.
+  name: Locations
+- description: View supported payment methods.
+  name: Payments
+- description: Administer passenger accounts.
+  name: Passengers
+- description: View roles and manage role permission assignments.
+  name: Roles and permissions
+- description: Browse and manage transport routes.
+  name: Routes
+- description: Browse and manage stops along a route.
+  name: Route stops
+- description: Administer staff accounts and status.
+  name: Staff
+- description: Search, view, and manage scheduled trips.
+  name: Trips
+- description: Browse and manage vehicles and vehicle types.
+  name: Vehicles
+- description: View and manage vehicle seat layouts.
+  name: Vehicle seats

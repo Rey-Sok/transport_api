@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"time"
+
+	"github.com/shopspring/decimal"
 )
 
 // JSONB maps a PostgreSQL JSONB column.
@@ -14,7 +16,7 @@ func (j JSONB) Value() (driver.Value, error) {
 	if len(j) == 0 {
 		return nil, nil
 	}
-	return []byte(j), nil
+	return string(j), nil
 }
 
 func (j *JSONB) Scan(src interface{}) error {
@@ -45,7 +47,7 @@ func (j *JSONB) UnmarshalJSON(b []byte) error {
 
 // Notes:
 //  - Nullable columns are pointers.
-//  - NUMERIC -> float64 (swap to shopspring/decimal if you need exact money math).
+//  - NUMERIC -> float64 except payment amounts, which use decimal.Decimal.
 //  - INTERVAL -> string (PostgreSQL text form, e.g. "02:30:00").
 //  - CITEXT -> string.
 
@@ -217,6 +219,21 @@ type Location struct {
 
 func (Location) TableName() string { return "location" }
 
+type Station struct {
+	StationID     int      `gorm:"column:station_id;primaryKey;autoIncrement" json:"station_id"`
+	LocationID    int      `gorm:"column:location_id;not null;index" json:"location_id"`
+	StopName      string   `gorm:"column:stop_name;not null" json:"stop_name"`
+	Address       *string  `gorm:"column:address" json:"address,omitempty"`
+	Latitude      *float64 `gorm:"column:latitude" json:"latitude,omitempty"`
+	Longitude     *float64 `gorm:"column:longitude" json:"longitude,omitempty"`
+	GooglePlaceID *string  `gorm:"column:google_place_id" json:"google_place_id,omitempty"`
+	RouteID       *int     `gorm:"column:route_id" json:"route_id"`
+	StopOrder     *int     `gorm:"column:stop_order" json:"stop_order"`
+	ArrivalOffset *string  `gorm:"column:arrival_offset" json:"-"`
+}
+
+func (Station) TableName() string { return "station" }
+
 type Route struct {
 	RouteID           int         `gorm:"column:route_id;primaryKey;autoIncrement" json:"route_id"`
 	OriginID          int         `gorm:"column:origin_id" json:"origin_id"`
@@ -227,20 +244,6 @@ type Route struct {
 }
 
 func (Route) TableName() string { return "route" }
-
-type RouteStop struct {
-	StopID        int      `gorm:"column:stop_id;primaryKey;autoIncrement" json:"stop_id"`
-	RouteID       int      `gorm:"column:route_id" json:"route_id"`
-	StopName      string   `gorm:"column:stop_name" json:"stop_name"`
-	StopOrder     int      `gorm:"column:stop_order" json:"stop_order"`
-	ArrivalOffset string   `gorm:"column:arrival_offset;default:'0'" json:"arrival_offset"` // INTERVAL
-	Address       *string  `gorm:"column:address" json:"address,omitempty"`
-	Latitude      *float64 `gorm:"column:latitude" json:"latitude,omitempty"`
-	Longitude     *float64 `gorm:"column:longitude" json:"longitude,omitempty"`
-	GooglePlaceID *string  `gorm:"column:google_place_id" json:"google_place_id,omitempty"`
-}
-
-func (RouteStop) TableName() string { return "route_stop" }
 
 // ======================= Trips =======================
 
@@ -315,24 +318,29 @@ type PaymentMethod struct {
 func (PaymentMethod) TableName() string { return "payment_method" }
 
 type Payment struct {
-	PaymentID       int           `gorm:"column:payment_id;primaryKey;autoIncrement" json:"payment_id"`
-	BookingID       int           `gorm:"column:booking_id;index" json:"booking_id"`
-	PaymentMethodID int           `gorm:"column:payment_method_id" json:"payment_method_id"`
-	Amount          float64       `gorm:"column:amount" json:"amount"`
-	Currency        string        `gorm:"column:currency;default:USD" json:"currency"`
-	PaymentStatus   PaymentStatus `gorm:"column:payment_status;index;default:pending" json:"payment_status"`
-	TransactionRef  *string       `gorm:"column:transaction_ref;uniqueIndex" json:"transaction_ref,omitempty"`
-	PaidAt          *time.Time    `gorm:"column:paid_at" json:"paid_at,omitempty"`
-	RefundAmount    float64       `gorm:"column:refund_amount;default:0" json:"refund_amount"`
-	RefundedAt      *time.Time    `gorm:"column:refunded_at" json:"refunded_at,omitempty"`
-	CreatedAt       time.Time     `gorm:"column:created_at;autoCreateTime" json:"created_at"`
+	PaymentID       int64           `gorm:"column:payment_id;primaryKey;autoIncrement" json:"payment_id"`
+	BookingID       int64           `gorm:"column:booking_id;not null;index" json:"booking_id"`
+	PaymentMethodID int64           `gorm:"column:payment_method_id;not null" json:"payment_method_id"`
+	Amount          decimal.Decimal `gorm:"column:amount;type:numeric(12,2);not null" json:"amount"`
+	Currency        string          `gorm:"column:currency;type:varchar(3);not null;default:USD" json:"currency"`
+	PaymentStatus   PaymentStatus   `gorm:"column:payment_status;type:varchar(20);not null;index;default:PENDING" json:"payment_status"`
+	TransactionRef  string          `gorm:"column:transaction_ref;type:varchar(100);not null;uniqueIndex" json:"transaction_ref"`
+	ABAApprovalCode *string         `gorm:"column:aba_approval_code;type:varchar(100)" json:"aba_approval_code,omitempty"`
+	PaidAt          *time.Time      `gorm:"column:paid_at" json:"paid_at,omitempty"`
+	RefundAmount    decimal.Decimal `gorm:"column:refund_amount;type:numeric(12,2);not null;default:0" json:"refund_amount"`
+	RefundedAt      *time.Time      `gorm:"column:refunded_at" json:"refunded_at,omitempty"`
+	CreatedAt       time.Time       `gorm:"column:created_at;autoCreateTime" json:"created_at"`
+	UpdatedAt       time.Time       `gorm:"column:updated_at;autoUpdateTime" json:"updated_at"`
+	QRString        *string         `gorm:"column:qr_string" json:"-"`
+	QRImage         *string         `gorm:"column:qr_image" json:"-"`
+	QRDeeplink      *string         `gorm:"column:qr_deeplink" json:"-"`
 }
 
-func (Payment) TableName() string { return "payment" }
+func (Payment) TableName() string { return "payments" }
 
 type Invoice struct {
 	InvoiceID     int       `gorm:"column:invoice_id;primaryKey;autoIncrement" json:"invoice_id"`
-	PaymentID     int       `gorm:"column:payment_id;uniqueIndex" json:"payment_id"`
+	PaymentID     int64     `gorm:"column:payment_id;uniqueIndex" json:"payment_id"`
 	InvoiceNumber string    `gorm:"column:invoice_number;uniqueIndex" json:"invoice_number"`
 	IssuedDate    time.Time `gorm:"column:issued_date;autoCreateTime" json:"issued_date"`
 	InvoiceFile   *string   `gorm:"column:invoice_file" json:"invoice_file,omitempty"`

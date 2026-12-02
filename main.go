@@ -29,17 +29,17 @@ import (
 // @tag.name Locations
 // @tag.description Browse and manage transport locations.
 // @tag.name Payments
-// @tag.description View supported payment methods.
+// @tag.description ABA KHQR payments and supported payment methods.
 // @tag.name Passengers
 // @tag.description Administer passenger accounts.
 // @tag.name Roles and permissions
 // @tag.description View roles and manage role permission assignments.
 // @tag.name Routes
 // @tag.description Browse and manage transport routes.
-// @tag.name Route stops
-// @tag.description Browse and manage stops along a route.
 // @tag.name Staff
 // @tag.description Administer staff accounts and status.
+// @tag.name Stations
+// @tag.description Manage stations belonging to locations and optionally routes.
 // @tag.name Trips
 // @tag.description Search, view, and manage scheduled trips.
 // @tag.name Vehicles

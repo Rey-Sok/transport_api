@@ -39,10 +39,10 @@ type tripUpdateRequest struct {
 }
 
 type SwaggerTripDetails struct {
-	Trip    models.Trip     `json:"trip"`
-	Route   routeView       `json:"route"`
-	Stops   []routeStopView `json:"stops"`
-	Vehicle models.Vehicle  `json:"vehicle"`
+	Trip     models.Trip    `json:"trip"`
+	Route    routeView      `json:"route"`
+	Stations []stationView  `json:"stations"`
+	Vehicle  models.Vehicle `json:"vehicle"`
 }
 
 type tripSearchView struct {
@@ -218,7 +218,7 @@ func GetTripByID(c *gin.Context) {
 		tripError(c, err)
 		return
 	}
-	stops, err := listRouteStops(db, trip.RouteID)
+	stations, err := listRouteStations(db, trip.RouteID)
 	if err != nil {
 		tripError(c, err)
 		return
@@ -228,7 +228,7 @@ func GetTripByID(c *gin.Context) {
 		tripError(c, err)
 		return
 	}
-	pkg.OK(c, gin.H{"trip": trip, "route": route, "stops": stops, "vehicle": vehicle})
+	pkg.OK(c, gin.H{"trip": trip, "route": route, "stations": stations, "vehicle": vehicle})
 }
 
 // @Summary Get Trip Seats
@@ -675,7 +675,7 @@ func CancelTrip(c *gin.Context) {
 				return err
 			}
 			for _, payment := range payments {
-				if payment.PaymentStatus != models.PaymentStatusFailed && payment.PaymentStatus != models.PaymentStatusRefunded {
+				if payment.PaymentStatus != models.PaymentFailed && payment.PaymentStatus != models.PaymentRefunded {
 					return newAuthErr(http.StatusConflict, "REFUND_INTEGRATION_REQUIRED", "A payment requires refund or payment-provider reconciliation")
 				}
 			}

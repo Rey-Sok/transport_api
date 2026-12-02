@@ -136,7 +136,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Access: PASSENGER.\nAll seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.",
+                "description": "Access: PASSENGER.\nAll seat IDs must be held by the passenger. boarding_stop_id and dropoff_stop_id are station IDs on the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is a separate step.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1756,6 +1756,169 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/payments/callback": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "ABA payment callback",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/pkg.Response"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/gen_qr": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Passenger only. The booking must have at least three minutes remaining.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Generate ABA KHQR",
+                "parameters": [
+                    {
+                        "description": "Booking",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.generateQRRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handlers.paymentQRResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{tran_id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Get Payment Status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transaction ID",
+                        "name": "tran_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handlers.paymentResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/payments/{tran_id}/verify": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Payments"
+                ],
+                "summary": "Verify Payment with ABA",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Transaction ID",
+                        "name": "tran_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handlers.paymentResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/permissions": {
             "get": {
                 "security": [
@@ -2400,6 +2563,49 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/routes/{id}/stations": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "List stations on a route",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Route ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/handlers.stationView"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/routes/{id}/status": {
             "patch": {
                 "security": [
@@ -2453,270 +2659,6 @@ const docTemplate = `{
                                     }
                                 }
                             ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication required",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Access denied",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/routes/{id}/stops": {
-            "get": {
-                "description": "Access: Public.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Route stops"
-                ],
-                "summary": "Get Route Stops",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/pkg.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/handlers.routeStopView"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    }
-                }
-            },
-            "post": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Access: ADMIN.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Route stops"
-                ],
-                "summary": "Create Route Stop",
-                "parameters": [
-                    {
-                        "description": "Request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.routeStopRequest"
-                        }
-                    },
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "201": {
-                        "description": "Success",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/pkg.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/handlers.routeStopView"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication required",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Access denied",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/routes/{id}/stops/{stopId}": {
-            "put": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Access: ADMIN.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Route stops"
-                ],
-                "summary": "Update Route Stop",
-                "parameters": [
-                    {
-                        "description": "Request body",
-                        "name": "request",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/handlers.routeStopRequest"
-                        }
-                    },
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "stopId",
-                        "name": "stopId",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/pkg.Response"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/handlers.routeStopView"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "401": {
-                        "description": "Authentication required",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Access denied",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    }
-                }
-            },
-            "delete": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "description": "Access: ADMIN.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "Route stops"
-                ],
-                "summary": "Delete Route Stop",
-                "parameters": [
-                    {
-                        "type": "integer",
-                        "description": "id",
-                        "name": "id",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "integer",
-                        "description": "stopId",
-                        "name": "stopId",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Success",
-                        "schema": {
-                            "$ref": "#/definitions/pkg.Response"
                         }
                     },
                     "400": {
@@ -3164,6 +3106,192 @@ const docTemplate = `{
                         "description": "Access denied",
                         "schema": {
                             "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/stations": {
+            "get": {
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "List stations",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Location ID",
+                        "name": "location_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Route ID",
+                        "name": "route_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/handlers.stationView"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "location_id and stop_name are required. route_id and stop_order must be provided together; arrival_offset_minutes is optional.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "Create station",
+                "parameters": [
+                    {
+                        "description": "Station",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.stationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handlers.stationView"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/stations/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Provide route_id and stop_order together, or clear_route=true to detach an unbooked station. Changing route clears the old offset unless a new one is provided.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "Update station",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Station ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Station fields",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/handlers.stationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/handlers.stationView"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "Delete station",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Station ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/pkg.Response"
                         }
                     }
                 }
@@ -4936,10 +5064,10 @@ const docTemplate = `{
                 "route": {
                     "$ref": "#/definitions/handlers.routeView"
                 },
-                "stops": {
+                "stations": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/handlers.routeStopView"
+                        "$ref": "#/definitions/handlers.stationView"
                     }
                 }
             }
@@ -4987,10 +5115,10 @@ const docTemplate = `{
                 "route": {
                     "$ref": "#/definitions/handlers.routeView"
                 },
-                "stops": {
+                "stations": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/handlers.routeStopView"
+                        "$ref": "#/definitions/handlers.stationView"
                     }
                 },
                 "trip": {
@@ -5327,6 +5455,14 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.generateQRRequest": {
+            "type": "object",
+            "properties": {
+                "booking_id": {
+                    "type": "integer"
+                }
+            }
+        },
         "handlers.holdSeatsRequest": {
             "type": "object",
             "properties": {
@@ -5361,6 +5497,43 @@ const docTemplate = `{
                 }
             }
         },
+        "handlers.paymentQRResult": {
+            "type": "object",
+            "properties": {
+                "abapay_deeplink": {
+                    "type": "string"
+                },
+                "payment": {
+                    "$ref": "#/definitions/handlers.paymentResult"
+                },
+                "qr_image": {
+                    "type": "string"
+                },
+                "qr_string": {
+                    "type": "string"
+                }
+            }
+        },
+        "handlers.paymentResult": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "paid_at": {
+                    "type": "string"
+                },
+                "payment_status": {
+                    "$ref": "#/definitions/models.PaymentStatus"
+                },
+                "transaction_ref": {
+                    "type": "string"
+                }
+            }
+        },
         "handlers.rolePermissionsRequest": {
             "type": "object",
             "properties": {
@@ -5385,67 +5558,6 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "origin_id": {
-                    "type": "integer"
-                }
-            }
-        },
-        "handlers.routeStopRequest": {
-            "type": "object",
-            "properties": {
-                "address": {
-                    "type": "string",
-                    "maxLength": 255
-                },
-                "arrival_offset_minutes": {
-                    "type": "integer"
-                },
-                "google_place_id": {
-                    "type": "string",
-                    "maxLength": 150
-                },
-                "latitude": {
-                    "type": "number"
-                },
-                "longitude": {
-                    "type": "number"
-                },
-                "stop_name": {
-                    "type": "string",
-                    "maxLength": 100
-                },
-                "stop_order": {
-                    "type": "integer"
-                }
-            }
-        },
-        "handlers.routeStopView": {
-            "type": "object",
-            "properties": {
-                "address": {
-                    "type": "string"
-                },
-                "arrival_offset_minutes": {
-                    "type": "number"
-                },
-                "google_place_id": {
-                    "type": "string"
-                },
-                "latitude": {
-                    "type": "number"
-                },
-                "longitude": {
-                    "type": "number"
-                },
-                "route_id": {
-                    "type": "integer"
-                },
-                "stop_id": {
-                    "type": "integer"
-                },
-                "stop_name": {
-                    "type": "string"
-                },
-                "stop_order": {
                     "type": "integer"
                 }
             }
@@ -5615,6 +5727,79 @@ const docTemplate = `{
                 },
                 "updated_at": {
                     "type": "string"
+                }
+            }
+        },
+        "handlers.stationRequest": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "arrival_offset_minutes": {
+                    "type": "integer"
+                },
+                "clear_route": {
+                    "type": "boolean"
+                },
+                "google_place_id": {
+                    "type": "string",
+                    "maxLength": 150
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "location_id": {
+                    "type": "integer"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "route_id": {
+                    "type": "integer"
+                },
+                "stop_name": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "stop_order": {
+                    "type": "integer"
+                }
+            }
+        },
+        "handlers.stationView": {
+            "type": "object",
+            "properties": {
+                "address": {
+                    "type": "string"
+                },
+                "arrival_offset_minutes": {
+                    "type": "number"
+                },
+                "google_place_id": {
+                    "type": "string"
+                },
+                "latitude": {
+                    "type": "number"
+                },
+                "location_id": {
+                    "type": "integer"
+                },
+                "longitude": {
+                    "type": "number"
+                },
+                "route_id": {
+                    "type": "integer"
+                },
+                "station_id": {
+                    "type": "integer"
+                },
+                "stop_name": {
+                    "type": "string"
+                },
+                "stop_order": {
+                    "type": "integer"
                 }
             }
         },
@@ -5992,6 +6177,23 @@ const docTemplate = `{
                 }
             }
         },
+        "models.PaymentStatus": {
+            "type": "string",
+            "enum": [
+                "PENDING",
+                "PAID",
+                "FAILED",
+                "EXPIRED",
+                "REFUNDED"
+            ],
+            "x-enum-varnames": [
+                "PaymentPending",
+                "PaymentPaid",
+                "PaymentFailed",
+                "PaymentExpired",
+                "PaymentRefunded"
+            ]
+        },
         "models.Permission": {
             "type": "object",
             "properties": {
@@ -6252,7 +6454,7 @@ const docTemplate = `{
             "name": "Locations"
         },
         {
-            "description": "View supported payment methods.",
+            "description": "ABA KHQR payments and supported payment methods.",
             "name": "Payments"
         },
         {
@@ -6268,12 +6470,12 @@ const docTemplate = `{
             "name": "Routes"
         },
         {
-            "description": "Browse and manage stops along a route.",
-            "name": "Route stops"
-        },
-        {
             "description": "Administer staff accounts and status.",
             "name": "Staff"
+        },
+        {
+            "description": "Manage stations belonging to locations and optionally routes.",
+            "name": "Stations"
         },
         {
             "description": "Search, view, and manage scheduled trips.",

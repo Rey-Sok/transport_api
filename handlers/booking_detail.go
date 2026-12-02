@@ -188,7 +188,7 @@ func (h *AuthHandler) CancelBooking(c *gin.Context) {
 			return err
 		}
 		for _, payment := range payments {
-			if payment.PaymentStatus != models.PaymentStatusFailed && payment.PaymentStatus != models.PaymentStatusRefunded {
+			if payment.PaymentStatus != models.PaymentFailed && payment.PaymentStatus != models.PaymentRefunded {
 				return newAuthErr(http.StatusConflict, "REFUND_INTEGRATION_REQUIRED", "Payment must be reconciled or refunded before cancellation")
 			}
 		}

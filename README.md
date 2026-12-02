@@ -16,7 +16,9 @@ not use browser CORS.
 
 Apply the Goose migrations once before using the API. From this directory, with
 Goose installed and your local `DATABASE_URL` temporarily set to the database's
-external connection URL, run the command below. Keep the Render service's
+external connection URL, run the command below. If upgrading a database with
+existing route stops, complete the mapping steps in **Locations, stations, and
+routes** before running all migrations. Keep the Render service's
 `DATABASE_URL` set to the internal connection URL.
 
 ```sh
@@ -212,9 +214,10 @@ also lock that row before checking or changing a vehicle's schedule and layout.
 Type names and license plates are unique according to the database's
 case-sensitive constraints.
 
-## Locations, routes, and stops
+## Locations, stations, and routes
 
-Apply migration `00003_location_address.sql` before using location endpoints.
+Apply migrations through `00009_merge_stations.sql` before using these endpoints.
+If upgrading existing data, follow the mapping steps below before running `00009`.
 Paths use the `/api/v1` prefix. Reads are public; writes require ADMIN.
 
 | Method | Path | Request |
@@ -223,24 +226,68 @@ Paths use the `/api/v1` prefix. Reads are public; writes require ADMIN.
 | POST | `/locations` | `name`, `latitude`, `longitude`; optional `name_km`, `address` |
 | PUT | `/locations/:id` | Any location fields above |
 | DELETE | `/locations/:id` | Rejected when any route uses the location |
+| GET | `/stations` | List stations; optional `location_id` and `route_id` filters |
+| POST | `/stations` | `location_id`, `stop_name`; optional `address`, `latitude`, `longitude`, `google_place_id`, `route_id`, `stop_order`, `arrival_offset_minutes` |
+| PUT | `/stations/:id` | Update any station fields |
+| DELETE | `/stations/:id` | Rejected if used by a booking |
 | GET | `/routes` | Active routes; optional `origin_id`, `destination_id`, `origin`, `destination`, `page`, `per_page` |
-| GET | `/routes/:id` | Active route and ordered stops in `data.route` and `data.stops` |
+| GET | `/routes/:id` | Active route and ordered stations in `data.route` and `data.stations` |
 | POST | `/routes` | `origin_id`, `destination_id`, `distance_km`, `estimated_duration_minutes` |
 | PUT | `/routes/:id` | Any route fields above |
 | PATCH | `/routes/:id/status` | `status`: ACTIVE or INACTIVE |
-| GET | `/routes/:id/stops` | Active route's stops ordered by `stop_order` |
-| POST | `/routes/:id/stops` | `stop_name`, `stop_order`, `arrival_offset_minutes`; optional `address`, `latitude`, `longitude`, `google_place_id` |
-| PUT | `/routes/:id/stops/:stopId` | Any stop fields above |
-| DELETE | `/routes/:id/stops/:stopId` | Rejected if any booking references the stop |
+| GET | `/routes/:id/stations` | Active route's stations ordered by `stop_order` |
 
 Coordinates must be within latitude -90 to 90 and longitude -180 to 180.
 Distance is positive with at most two decimal places. Duration is a positive
 integer number of minutes; stop offset is a non-negative integer number of
 minutes. Responses can contain fractional minutes for older interval values.
-Origin and destination must be different, and each stop's positive order must
-be unique within its route; a conflict does not shift other stops. Route names
+Origin and destination must be different, and each station's positive order must
+be unique within its route; a conflict does not shift other stations. Route names
 in the `origin` and `destination` filters match either English or Khmer
-location names. Inactive routes and their stops are hidden from public reads.
+location names. Route detail and route station listing hide inactive routes.
+
+Each station belongs to one location, and a location can have many stations.
+A station can be unattached or belong to one route. Use separate station
+records if the same physical station serves multiple routes. Provide `route_id`
+and `stop_order` together when assigning or reordering a station. To detach an
+unbooked station, update it with `{"clear_route":true}`. Arrival offset is
+optional and returned as `null` when unknown. A booked station cannot be
+deleted or have its location, route, or order changed. Changing a station's
+route clears its previous arrival offset unless a new one is provided.
+
+Before upgrading an existing database, back it up and stop old application
+instances. Apply migrations through `00008` first, then use the **old version**
+of the API to create stations and map every legacy route stop with
+`PUT /api/v1/routes/{route_id}/stops/{stop_id}` and `{"station_id":123}`.
+Alternatively, after creating the corresponding station records, an operator
+can map each stop directly in SQL:
+`UPDATE route_stop SET station_id = <station_id> WHERE stop_id = <stop_id>;`.
+Check `SELECT stop_id, route_id FROM route_stop WHERE station_id IS NULL;`;
+`00009` refuses to run while any remain unmapped. Also correct any rows returned by
+`SELECT stop_id, route_id FROM route_stop WHERE stop_order <= 0;` to a unique
+positive order within their route. Then apply `00009` and deploy the new version.
+Stations shared by routes are copied, unattached stations stay,
+and booking references are migrated. Original stop snapshots and IDs are kept
+in `station_merge_legacy_stop` for audit, including after rollback.
+
+This is a breaking API change: `/routes/:id/stops` endpoints are removed,
+route and trip details return `stations` instead of `stops`, and booking fields
+`boarding_stop_id` and `dropoff_stop_id` now contain station IDs. Migration
+can change these IDs; clients must refresh station lists and cached bookings.
+Rollback reconstructs route stops using the current station IDs and restores
+legacy snapshots where available; it does not restore the old stop IDs.
+Before reapplying `00009` after rollback, preserve the audit table under a
+different name; the migration refuses to overwrite an existing archive.
+
+For example, after creating a location with ID 1, an ADMIN can create a
+station with `POST /api/v1/stations`:
+
+```json
+{"location_id":1,"stop_name":"Kroum Market","address":"Siem Reap, Cambodia","route_id":1,"stop_order":1}
+```
+
+Use the returned `station_id` as the boarding or drop-off ID in a booking.
+Omit `route_id` and `stop_order` to create an unattached station.
 
 ## Trips
 
@@ -250,7 +297,7 @@ trip management requires STAFF or ADMIN for reads and ADMIN for writes.
 | Method | Path | Request |
 | --- | --- | --- |
 | GET | `/trips/search` | Required `origin_id`, `destination_id`, `date` (YYYY-MM-DD), `passengers`; optional `page`, `per_page` |
-| GET | `/trips/:id` | Trip, route, ordered stops, and vehicle including facilities |
+| GET | `/trips/:id` | Trip, route, ordered stations, and vehicle including facilities |
 | GET | `/trips/:id/seats` | Ordered seat map with AVAILABLE, HELD, or SOLD |
 | GET | `/trips` | Optional `date`, `route_id`, `vehicle_id`, `driver_id`, `status`, `page`, `per_page` |
 | POST | `/trips` | `route_id`, `vehicle_id`, `driver_id`, `departure_datetime` (RFC 3339), `ticket_price`; optional `discount_percent` |
@@ -294,7 +341,10 @@ already-cancelled trips return success without repeating notifications.
 ## Bookings
 
 Apply migration `00004_booking_seat_check_in.sql` before using booking detail
-or check-in. All paths use `/api/v1` and require bearer authentication.
+or check-in, and apply `00006_payment_table.sql` before deploying the updated
+payment model. The payment migration preserves existing records and assigns
+transaction references to older rows that do not have one. All paths use
+`/api/v1` and require bearer authentication.
 
 | Method | Path | Access and request |
 | --- | --- | --- |
@@ -305,6 +355,48 @@ or check-in. All paths use `/api/v1` and require bearer authentication.
 | GET | `/bookings` | STAFF or ADMIN: optional `trip_id`, `date`, `status`, `booking_code`, `page`, `per_page` |
 | POST | `/bookings/check-in` | STAFF, ADMIN or assigned DRIVER: `booking_code` |
 | GET | `/payment-methods` | Authenticated: list enabled methods |
+
+### ABA PayWay QR payments
+
+Apply migrations through `00007_payway_qr.sql` before deploying. Configure
+`ABA_MERCHANT_ID`, `ABA_PUBLIC_KEY` (the PayWay API/HMAC key),
+`ABA_PAYWAY_URL` (the HTTPS PayWay purchase URL) and `ABA_CALLBACK_URL`.
+The backend derives the PayWay `generate-qr` and `check-transaction-2` URLs
+from the purchase URL. PayWay must whitelist the backend domain/IP. The
+callback URL must be publicly reachable HTTPS for ABA callbacks; HTTP
+`localhost` is allowed for development only and cannot receive ABA callbacks.
+Keep credentials in environment variables, never in source control. Rotate
+any exposed keys. Missing PayWay configuration disables the payment endpoints,
+not the rest of the API.
+
+| Method | Path | Access and request |
+| --- | --- | --- |
+| POST | `/payments/gen_qr` | Passenger: `{"booking_id":1}` |
+| POST | `/payments/callback` | Public ABA webhook; HMAC signature required |
+| GET | `/payments/:tran_id` | Passenger who owns the booking |
+| POST | `/payments/:tran_id/verify` | Passenger who owns the booking; checks ABA directly |
+
+Booking amounts are treated as USD. QR creation requires at least three
+minutes before the booking hold or trip departure expires. The response
+includes `payment`, `qr_string`, `qr_image` and `abapay_deeplink`; status
+responses include `transaction_ref`, `amount`, `currency`, `payment_status`
+and `paid_at` (the time the backend confirmed the payment). ABA's callback
+signature and the transaction's ID, amount and
+currency are checked, then the backend independently checks ABA before
+atomically marking the payment paid, booking confirmed and seats booked.
+For safety, a payment in a different payment currency or with a discount,
+refund, or mismatched amount requires manual reconciliation.
+The callback verifier accepts the scalar fields in ABA's documented QR
+callback; callbacks containing nested arrays or objects are rejected.
+
+The payment intent is saved before contacting ABA, so a timeout or interrupted
+request cannot silently create multiple payable QRs. If the QR result is
+unknown, the API returns `PAYMENT_RECONCILIATION_REQUIRED` with
+`data.transaction_ref`; use `/verify` and reconcile with ABA rather than
+creating another payment. Existing payment records block a new payment for the
+same booking. Pending or unresolved payments keep seats reserved until
+reconciled. The ABA check-transaction API only supports transactions from the
+last seven days; older unresolved transactions require manual reconciliation.
 
 Create a hold first. Booking creation verifies ownership and expiry of all
 selected seats, requires stops in route order, and calculates the amount from
@@ -320,7 +412,7 @@ cancellation with `REFUND_INTEGRATION_REQUIRED`; no refund is simulated.
 Check-in accepts the booking code and checks in all active seats together;
 only confirmed bookings can be checked in. Repeated check-in is rejected.
 
-**PayWay payment, refunds, cash counter bookings, QR generation, and invoices
+**Refunds, cash counter bookings, ticket QR generation, and invoices
 are not implemented yet.** Creating a booking does not collect payment or
 confirm it; do not use this flow for paying customers until those integrations
 are completed. Manual cash refunds are not yet supported.

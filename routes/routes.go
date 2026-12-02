@@ -68,6 +68,8 @@ func SetupRoutes(route *gin.Engine) {
 		log.Fatalf("Authentication configuration: %v", err)
 	}
 
+	payments := handlers.NewPayWayHandler(config.DB)
+
 	// Initialize authentication handler.
 	auth, err := handlers.NewAuthHandler(config.DB, mailer)
 	if err != nil {
@@ -91,10 +93,12 @@ func SetupRoutes(route *gin.Engine) {
 		api.POST("/forgot-password", auth.ForgotPassword)
 		api.POST("/verify-reset-otp", auth.VerifyResetOTP)
 		api.POST("/reset-password", auth.ResetPassword)
+		api.POST("/payments/callback", payments.PaymentCallback)
 		api.GET("/locations", handlers.GetAllLocations)
+		api.GET("/stations", handlers.GetStations)
 		api.GET("/routes", handlers.GetAllRoutes)
 		api.GET("/routes/:id", handlers.GetRouteByID)
-		api.GET("/routes/:id/stops", handlers.GetRouteStops)
+		api.GET("/routes/:id/stations", handlers.GetRouteStations)
 
 		// =========================================
 		// PROTECTED APIs
@@ -118,12 +122,12 @@ func SetupRoutes(route *gin.Engine) {
 			admin.POST("/locations", handlers.CreateLocation)
 			admin.PUT("/locations/:id", handlers.UpdateLocation)
 			admin.DELETE("/locations/:id", handlers.DeleteLocation)
+			admin.POST("/stations", handlers.CreateStation)
+			admin.PUT("/stations/:id", handlers.UpdateStation)
+			admin.DELETE("/stations/:id", handlers.DeleteStation)
 			admin.POST("/routes", handlers.CreateRoute)
 			admin.PUT("/routes/:id", handlers.UpdateRoute)
 			admin.PATCH("/routes/:id/status", handlers.UpdateRouteStatus)
-			admin.POST("/routes/:id/stops", handlers.CreateRouteStop)
-			admin.PUT("/routes/:id/stops/:stopId", handlers.UpdateRouteStop)
-			admin.DELETE("/routes/:id/stops/:stopId", handlers.DeleteRouteStop)
 
 			// =========================================
 			// PASSENGER MANAGEMENT (ADMIN)
@@ -243,6 +247,9 @@ func SetupRoutes(route *gin.Engine) {
 			protected.POST("/bookings/:id/cancel", auth.CancelBooking)
 			protected.POST("/bookings/check-in", auth.CheckInBooking)
 			protected.GET("/payment-methods", handlers.GetPaymentMethods)
+			protected.POST("/payments/gen_qr", middleware.RequireUserType("passenger"), payments.GeneratePaymentQR)
+			protected.GET("/payments/:tran_id", middleware.RequireUserType("passenger"), payments.GetPaymentStatus)
+			protected.POST("/payments/:tran_id/verify", middleware.RequireUserType("passenger"), payments.VerifyPayment)
 
 			// =========================================
 			// DRIVER TRIP MANAGEMENT

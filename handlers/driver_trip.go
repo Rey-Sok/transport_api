@@ -179,8 +179,8 @@ func GetTripPassengers(c *gin.Context) {
 				booking.boarding_stop_id, boarding.stop_name AS boarding_stop_name,
 				booking.dropoff_stop_id, dropoff.stop_name AS dropoff_stop_name`).
 			Joins("LEFT JOIN passenger ON passenger.passenger_id = booking.passenger_id").
-			Joins("LEFT JOIN route_stop AS boarding ON boarding.stop_id = booking.boarding_stop_id").
-			Joins("LEFT JOIN route_stop AS dropoff ON dropoff.stop_id = booking.dropoff_stop_id").
+			Joins("LEFT JOIN station AS boarding ON boarding.station_id = booking.boarding_stop_id").
+			Joins("LEFT JOIN station AS dropoff ON dropoff.station_id = booking.dropoff_stop_id").
 			Where("booking.trip_id = ? AND booking.booking_status = ?", id, models.BookingStatusConfirmed).
 			Order("booking.booking_id ASC").Scan(&passengers).Error; err != nil {
 			return err

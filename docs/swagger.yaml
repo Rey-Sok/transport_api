@@ -117,9 +117,9 @@ definitions:
     properties:
       route:
         $ref: '#/definitions/handlers.routeView'
-      stops:
+      stations:
         items:
-          $ref: '#/definitions/handlers.routeStopView'
+          $ref: '#/definitions/handlers.stationView'
         type: array
     type: object
   handlers.SwaggerSeatGenerateRequest:
@@ -150,9 +150,9 @@ definitions:
     properties:
       route:
         $ref: '#/definitions/handlers.routeView'
-      stops:
+      stations:
         items:
-          $ref: '#/definitions/handlers.routeStopView'
+          $ref: '#/definitions/handlers.stationView'
         type: array
       trip:
         $ref: '#/definitions/models.Trip'
@@ -382,6 +382,11 @@ definitions:
       seat_row:
         type: integer
     type: object
+  handlers.generateQRRequest:
+    properties:
+      booking_id:
+        type: integer
+    type: object
   handlers.holdSeatsRequest:
     properties:
       seat_ids:
@@ -405,6 +410,30 @@ definitions:
         maxLength: 100
         type: string
     type: object
+  handlers.paymentQRResult:
+    properties:
+      abapay_deeplink:
+        type: string
+      payment:
+        $ref: '#/definitions/handlers.paymentResult'
+      qr_image:
+        type: string
+      qr_string:
+        type: string
+    type: object
+  handlers.paymentResult:
+    properties:
+      amount:
+        type: string
+      currency:
+        type: string
+      paid_at:
+        type: string
+      payment_status:
+        $ref: '#/definitions/models.PaymentStatus'
+      transaction_ref:
+        type: string
+    type: object
   handlers.rolePermissionsRequest:
     properties:
       permission_ids:
@@ -421,47 +450,6 @@ definitions:
       estimated_duration_minutes:
         type: integer
       origin_id:
-        type: integer
-    type: object
-  handlers.routeStopRequest:
-    properties:
-      address:
-        maxLength: 255
-        type: string
-      arrival_offset_minutes:
-        type: integer
-      google_place_id:
-        maxLength: 150
-        type: string
-      latitude:
-        type: number
-      longitude:
-        type: number
-      stop_name:
-        maxLength: 100
-        type: string
-      stop_order:
-        type: integer
-    type: object
-  handlers.routeStopView:
-    properties:
-      address:
-        type: string
-      arrival_offset_minutes:
-        type: number
-      google_place_id:
-        type: string
-      latitude:
-        type: number
-      longitude:
-        type: number
-      route_id:
-        type: integer
-      stop_id:
-        type: integer
-      stop_name:
-        type: string
-      stop_order:
         type: integer
     type: object
   handlers.routeView:
@@ -579,6 +567,55 @@ definitions:
         $ref: '#/definitions/models.AccountStatus'
       updated_at:
         type: string
+    type: object
+  handlers.stationRequest:
+    properties:
+      address:
+        maxLength: 255
+        type: string
+      arrival_offset_minutes:
+        type: integer
+      clear_route:
+        type: boolean
+      google_place_id:
+        maxLength: 150
+        type: string
+      latitude:
+        type: number
+      location_id:
+        type: integer
+      longitude:
+        type: number
+      route_id:
+        type: integer
+      stop_name:
+        maxLength: 100
+        type: string
+      stop_order:
+        type: integer
+    type: object
+  handlers.stationView:
+    properties:
+      address:
+        type: string
+      arrival_offset_minutes:
+        type: number
+      google_place_id:
+        type: string
+      latitude:
+        type: number
+      location_id:
+        type: integer
+      longitude:
+        type: number
+      route_id:
+        type: integer
+      station_id:
+        type: integer
+      stop_name:
+        type: string
+      stop_order:
+        type: integer
     type: object
   handlers.tripCreateRequest:
     properties:
@@ -835,6 +872,20 @@ definitions:
       payment_method_id:
         type: integer
     type: object
+  models.PaymentStatus:
+    enum:
+    - PENDING
+    - PAID
+    - FAILED
+    - EXPIRED
+    - REFUNDED
+    type: string
+    x-enum-varnames:
+    - PaymentPending
+    - PaymentPaid
+    - PaymentFailed
+    - PaymentExpired
+    - PaymentRefunded
   models.Permission:
     properties:
       action:
@@ -1076,7 +1127,7 @@ paths:
       - application/json
       description: |-
         Access: PASSENGER.
-        All seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.
+        All seat IDs must be held by the passenger. boarding_stop_id and dropoff_stop_id are station IDs on the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is a separate step.
       parameters:
       - description: Request body
         in: body
@@ -2064,6 +2115,99 @@ paths:
       summary: Get Payment Methods
       tags:
       - Payments
+  /api/v1/payments/{tran_id}:
+    get:
+      parameters:
+      - description: Transaction ID
+        in: path
+        name: tran_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.paymentResult'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Get Payment Status
+      tags:
+      - Payments
+  /api/v1/payments/{tran_id}/verify:
+    post:
+      parameters:
+      - description: Transaction ID
+        in: path
+        name: tran_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.paymentResult'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Verify Payment with ABA
+      tags:
+      - Payments
+  /api/v1/payments/callback:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/pkg.Response'
+      summary: ABA payment callback
+      tags:
+      - Payments
+  /api/v1/payments/gen_qr:
+    post:
+      consumes:
+      - application/json
+      description: Passenger only. The booking must have at least three minutes remaining.
+      parameters:
+      - description: Booking
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.generateQRRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.paymentQRResult'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Generate ABA KHQR
+      tags:
+      - Payments
   /api/v1/permissions:
     get:
       description: 'Access: ADMIN.'
@@ -2456,6 +2600,31 @@ paths:
       summary: Update Route
       tags:
       - Routes
+  /api/v1/routes/{id}/stations:
+    get:
+      parameters:
+      - description: Route ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.stationView'
+                  type: array
+              type: object
+      summary: List stations on a route
+      tags:
+      - Stations
   /api/v1/routes/{id}/status:
     patch:
       consumes:
@@ -2502,169 +2671,6 @@ paths:
       summary: Update Route Status
       tags:
       - Routes
-  /api/v1/routes/{id}/stops:
-    get:
-      description: 'Access: Public.'
-      parameters:
-      - description: id
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Success
-          schema:
-            allOf:
-            - $ref: '#/definitions/pkg.Response'
-            - properties:
-                data:
-                  items:
-                    $ref: '#/definitions/handlers.routeStopView'
-                  type: array
-              type: object
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-      summary: Get Route Stops
-      tags:
-      - Route stops
-    post:
-      consumes:
-      - application/json
-      description: 'Access: ADMIN.'
-      parameters:
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.routeStopRequest'
-      - description: id
-        in: path
-        name: id
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "201":
-          description: Success
-          schema:
-            allOf:
-            - $ref: '#/definitions/pkg.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/handlers.routeStopView'
-              type: object
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "401":
-          description: Authentication required
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "403":
-          description: Access denied
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Create Route Stop
-      tags:
-      - Route stops
-  /api/v1/routes/{id}/stops/{stopId}:
-    delete:
-      description: 'Access: ADMIN.'
-      parameters:
-      - description: id
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: stopId
-        in: path
-        name: stopId
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Success
-          schema:
-            $ref: '#/definitions/pkg.Response'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "401":
-          description: Authentication required
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "403":
-          description: Access denied
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Delete Route Stop
-      tags:
-      - Route stops
-    put:
-      consumes:
-      - application/json
-      description: 'Access: ADMIN.'
-      parameters:
-      - description: Request body
-        in: body
-        name: request
-        required: true
-        schema:
-          $ref: '#/definitions/handlers.routeStopRequest'
-      - description: id
-        in: path
-        name: id
-        required: true
-        type: integer
-      - description: stopId
-        in: path
-        name: stopId
-        required: true
-        type: integer
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: Success
-          schema:
-            allOf:
-            - $ref: '#/definitions/pkg.Response'
-            - properties:
-                data:
-                  $ref: '#/definitions/handlers.routeStopView'
-              type: object
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "401":
-          description: Authentication required
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-        "403":
-          description: Access denied
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
-      security:
-      - BearerAuth: []
-      summary: Update Route Stop
-      tags:
-      - Route stops
   /api/v1/staff:
     get:
       description: 'Access: ADMIN.'
@@ -2926,6 +2932,118 @@ paths:
       summary: Update Staff Status
       tags:
       - Staff
+  /api/v1/stations:
+    get:
+      parameters:
+      - description: Location ID
+        in: query
+        name: location_id
+        type: integer
+      - description: Route ID
+        in: query
+        name: route_id
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/handlers.stationView'
+                  type: array
+              type: object
+      summary: List stations
+      tags:
+      - Stations
+    post:
+      consumes:
+      - application/json
+      description: location_id and stop_name are required. route_id and stop_order
+        must be provided together; arrival_offset_minutes is optional.
+      parameters:
+      - description: Station
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.stationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.stationView'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Create station
+      tags:
+      - Stations
+  /api/v1/stations/{id}:
+    delete:
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/pkg.Response'
+      security:
+      - BearerAuth: []
+      summary: Delete station
+      tags:
+      - Stations
+    put:
+      consumes:
+      - application/json
+      description: Provide route_id and stop_order together, or clear_route=true to
+        detach an unbooked station. Changing route clears the old offset unless a
+        new one is provided.
+      parameters:
+      - description: Station ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Station fields
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.stationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/handlers.stationView'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update station
+      tags:
+      - Stations
   /api/v1/trips:
     get:
       description: 'Access: STAFF or ADMIN.'
@@ -3916,7 +4034,7 @@ tags:
   name: Health
 - description: Browse and manage transport locations.
   name: Locations
-- description: View supported payment methods.
+- description: ABA KHQR payments and supported payment methods.
   name: Payments
 - description: Administer passenger accounts.
   name: Passengers
@@ -3924,10 +4042,10 @@ tags:
   name: Roles and permissions
 - description: Browse and manage transport routes.
   name: Routes
-- description: Browse and manage stops along a route.
-  name: Route stops
 - description: Administer staff accounts and status.
   name: Staff
+- description: Manage stations belonging to locations and optionally routes.
+  name: Stations
 - description: Search, view, and manage scheduled trips.
   name: Trips
 - description: Browse and manage vehicles and vehicle types.

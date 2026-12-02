@@ -28,7 +28,7 @@ type bookingCreateRequest struct {
 
 // Pending payments cannot be expired locally until the provider is reconciled.
 const bookingExpiredSQL = `booking.booking_status = 'pending' AND booking.expires_at IS NOT NULL AND booking.expires_at <= CURRENT_TIMESTAMP
-	AND NOT EXISTS (SELECT 1 FROM payment WHERE payment.booking_id = booking.booking_id)`
+	AND NOT EXISTS (SELECT 1 FROM payments WHERE payments.booking_id = booking.booking_id)`
 
 const bookingEffectiveStatusSQL = `CASE WHEN ` + bookingExpiredSQL + ` THEN 'expired' ELSE booking.booking_status END`
 
@@ -77,7 +77,7 @@ func expireUnpaidBookings(tx *gorm.DB, tripID int, now time.Time) error {
 	var ids []int
 	if err := tx.Model(&models.Booking{}).
 		Where("trip_id = ? AND booking_status = ? AND expires_at <= ?", tripID, models.BookingStatusPending, now).
-		Where("NOT EXISTS (SELECT 1 FROM payment WHERE payment.booking_id = booking.booking_id)").
+		Where("NOT EXISTS (SELECT 1 FROM payments WHERE payments.booking_id = booking.booking_id)").
 		Pluck("booking_id", &ids).Error; err != nil {
 		return err
 	}
@@ -101,7 +101,7 @@ func expireUnpaidBookings(tx *gorm.DB, tripID int, now time.Time) error {
 // @Summary Create Booking
 // @Description Access: PASSENGER.
 // @Security BearerAuth
-// @Description All seat IDs must be held by the passenger. Stops must belong to the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is not implemented.
+// @Description All seat IDs must be held by the passenger. boarding_stop_id and dropoff_stop_id are station IDs on the trip's route in boarding order. The pending booking expires at the earliest hold deadline; payment is a separate step.
 // @Tags Bookings
 // @Produce json
 // @Accept json
@@ -140,16 +140,19 @@ func CreateBooking(c *gin.Context) {
 		if err := expireUnpaidBookings(tx, req.TripID, now); err != nil {
 			return err
 		}
-		var stops []models.RouteStop
-		if err := tx.Select("stop_id", "route_id", "stop_order").
+		var stops []models.Station
+		if err := tx.Select("station_id", "route_id", "stop_order").
 			Clauses(clause.Locking{Strength: "SHARE"}).
-			Where("route_id = ? AND stop_id IN ?", trip.RouteID, []int{req.BoardingStopID, req.DropoffStopID}).
-			Order("stop_id ASC").Find(&stops).Error; err != nil {
+			Where("route_id = ? AND station_id IN ?", trip.RouteID, []int{req.BoardingStopID, req.DropoffStopID}).
+			Order("station_id ASC").Find(&stops).Error; err != nil {
 			return err
 		}
 		orders := make(map[int]int, len(stops))
 		for _, stop := range stops {
-			orders[stop.StopID] = stop.StopOrder
+			if stop.StopOrder == nil {
+				return newAuthErr(http.StatusConflict, "INVALID_STOPS", "Station has no route order")
+			}
+			orders[stop.StationID] = *stop.StopOrder
 		}
 		if len(stops) != 2 || orders[req.BoardingStopID] >= orders[req.DropoffStopID] {
 			return newAuthErr(http.StatusBadRequest, "INVALID_STOPS", "Stops must belong to the trip route and boarding must precede dropoff")

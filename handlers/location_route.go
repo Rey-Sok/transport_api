@@ -36,16 +36,6 @@ type routeRequest struct {
 	EstimatedDurationMinutes *int     `json:"estimated_duration_minutes"`
 }
 
-type routeStopRequest struct {
-	StopName             *string  `json:"stop_name" binding:"omitempty,max=100"`
-	StopOrder            *int     `json:"stop_order"`
-	ArrivalOffsetMinutes *int     `json:"arrival_offset_minutes"`
-	Address              *string  `json:"address" binding:"omitempty,max=255"`
-	Latitude             *float64 `json:"latitude"`
-	Longitude            *float64 `json:"longitude"`
-	GooglePlaceID        *string  `json:"google_place_id" binding:"omitempty,max=150"`
-}
-
 type routeView struct {
 	RouteID                  int     `gorm:"column:route_id" json:"route_id"`
 	OriginID                 int     `gorm:"column:origin_id" json:"origin_id"`
@@ -55,21 +45,9 @@ type routeView struct {
 	Status                   string  `gorm:"column:status" json:"status"`
 }
 
-type routeStopView struct {
-	StopID               int      `gorm:"column:stop_id" json:"stop_id"`
-	RouteID              int      `gorm:"column:route_id" json:"route_id"`
-	StopName             string   `gorm:"column:stop_name" json:"stop_name"`
-	StopOrder            int      `gorm:"column:stop_order" json:"stop_order"`
-	ArrivalOffsetMinutes float64  `gorm:"column:arrival_offset_minutes" json:"arrival_offset_minutes"`
-	Address              *string  `gorm:"column:address" json:"address,omitempty"`
-	Latitude             *float64 `gorm:"column:latitude" json:"latitude,omitempty"`
-	Longitude            *float64 `gorm:"column:longitude" json:"longitude,omitempty"`
-	GooglePlaceID        *string  `gorm:"column:google_place_id" json:"google_place_id,omitempty"`
-}
-
 type SwaggerRouteDetails struct {
-	Route routeView       `json:"route"`
-	Stops []routeStopView `json:"stops"`
+	Route    routeView     `json:"route"`
+	Stations []stationView `json:"stations"`
 }
 
 func routeError(c *gin.Context, err error) {
@@ -79,9 +57,9 @@ func routeError(c *gin.Context, err error) {
 	case errors.As(err, &ae):
 		pkg.Fail(c, ae.Status, ae.Code, ae.Message)
 	case errors.Is(err, gorm.ErrRecordNotFound):
-		pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Location, route, or stop not found")
+		pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Location, station, route, or stop not found")
 	case errors.Is(err, gorm.ErrDuplicatedKey), errors.As(err, &pgErr) && pgErr.Code == "23505":
-		pkg.Fail(c, http.StatusConflict, "ALREADY_EXISTS", "Location, route, or stop sequence already exists")
+		pkg.Fail(c, http.StatusConflict, "ALREADY_EXISTS", "Location, route, station, or stop sequence already exists")
 	case errors.Is(err, gorm.ErrForeignKeyViolated), errors.As(err, &pgErr) && pgErr.Code == "23503":
 		pkg.Fail(c, http.StatusConflict, "IN_USE", "A related record is missing or still in use")
 	default:
@@ -287,25 +265,6 @@ func findRoute(db *gorm.DB, id int, activeOnly bool) (routeView, error) {
 	return route, err
 }
 
-func listRouteStops(db *gorm.DB, id int) ([]routeStopView, error) {
-	var stops []routeStopView
-	err := db.Table("route_stop").
-		Select("stop_id, route_id, stop_name, stop_order, address, latitude, longitude, google_place_id, (EXTRACT(EPOCH FROM arrival_offset) / 60.0)::double precision AS arrival_offset_minutes").
-		Where("route_id = ?", id).Order("stop_order ASC, stop_id ASC").Scan(&stops).Error
-	if stops == nil {
-		stops = []routeStopView{}
-	}
-	return stops, err
-}
-
-func findRouteStop(db *gorm.DB, routeID, stopID int) (routeStopView, error) {
-	var stop routeStopView
-	err := db.Table("route_stop").
-		Select("stop_id, route_id, stop_name, stop_order, address, latitude, longitude, google_place_id, (EXTRACT(EPOCH FROM arrival_offset) / 60.0)::double precision AS arrival_offset_minutes").
-		Where("route_id = ? AND stop_id = ?", routeID, stopID).Take(&stop).Error
-	return stop, err
-}
-
 // GetAllRoutes exposes only active routes and supports location-ID or name filters.
 // @Summary Get All Routes
 // @Description Access: Public.
@@ -392,12 +351,12 @@ func GetRouteByID(c *gin.Context) {
 		routeError(c, err)
 		return
 	}
-	stops, err := listRouteStops(db, id)
+	stations, err := listRouteStations(db, id)
 	if err != nil {
 		routeError(c, err)
 		return
 	}
-	pkg.OK(c, gin.H{"route": route, "stops": stops})
+	pkg.OK(c, gin.H{"route": route, "stations": stations})
 }
 
 func routeUpdates(req routeRequest, create bool) (map[string]any, error) {
@@ -586,224 +545,4 @@ func UpdateRouteStatus(c *gin.Context) {
 		return
 	}
 	pkg.OK(c, view)
-}
-
-// @Summary Get Route Stops
-// @Description Access: Public.
-// @Tags Route stops
-// @Produce json
-// @Param id path int true "id"
-// @Success 200 {object} pkg.Response{data=[]routeStopView} "Success"
-// @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
-// @Router /api/v1/routes/{id}/stops [get]
-func GetRouteStops(c *gin.Context) {
-	id, ok := routeParamID(c, "id")
-	if !ok {
-		return
-	}
-	db := config.DB.WithContext(c.Request.Context())
-	if _, err := findRoute(db, id, true); err != nil {
-		routeError(c, err)
-		return
-	}
-	stops, err := listRouteStops(db, id)
-	if err != nil {
-		routeError(c, err)
-		return
-	}
-	pkg.OK(c, stops)
-}
-
-func stopUpdates(req routeStopRequest, create bool) (map[string]any, error) {
-	if create && (req.StopName == nil || req.StopOrder == nil || req.ArrivalOffsetMinutes == nil) {
-		return nil, errors.New("stop_name, stop_order, and arrival_offset_minutes are required")
-	}
-	if !validCoordinate(req.Latitude, 90) || !validCoordinate(req.Longitude, 180) {
-		return nil, errors.New("Invalid latitude or longitude")
-	}
-	updates := map[string]any{}
-	if req.StopName != nil {
-		name := strings.TrimSpace(*req.StopName)
-		if name == "" {
-			return nil, errors.New("stop_name cannot be empty")
-		}
-		updates["stop_name"] = name
-	}
-	if req.StopOrder != nil {
-		if *req.StopOrder < 1 || *req.StopOrder > maxDatabaseInt {
-			return nil, errors.New("stop_order must be a positive integer")
-		}
-		updates["stop_order"] = *req.StopOrder
-	}
-	if req.ArrivalOffsetMinutes != nil {
-		if *req.ArrivalOffsetMinutes < 0 || *req.ArrivalOffsetMinutes > maxDatabaseInt {
-			return nil, errors.New("arrival_offset_minutes must be a non-negative integer")
-		}
-		updates["arrival_offset"] = fmt.Sprintf("%d minutes", *req.ArrivalOffsetMinutes)
-	}
-	if req.Address != nil {
-		updates["address"] = *req.Address
-	}
-	if req.Latitude != nil {
-		updates["latitude"] = *req.Latitude
-	}
-	if req.Longitude != nil {
-		updates["longitude"] = *req.Longitude
-	}
-	if req.GooglePlaceID != nil {
-		updates["google_place_id"] = *req.GooglePlaceID
-	}
-	if len(updates) == 0 {
-		return nil, errors.New("No fields to update")
-	}
-	return updates, nil
-}
-
-// @Summary Create Route Stop
-// @Description Access: ADMIN.
-// @Security BearerAuth
-// @Tags Route stops
-// @Produce json
-// @Accept json
-// @Param request body handlers.routeStopRequest true "Request body"
-// @Param id path int true "id"
-// @Success 201 {object} pkg.Response{data=routeStopView} "Success"
-// @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
-// @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
-// @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
-// @Router /api/v1/routes/{id}/stops [post]
-func CreateRouteStop(c *gin.Context) {
-	id, ok := routeParamID(c, "id")
-	if !ok {
-		return
-	}
-	var req routeStopRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		routeBadRequest(c, "Invalid stop")
-		return
-	}
-	updates, err := stopUpdates(req, true)
-	if err != nil {
-		routeBadRequest(c, err.Error())
-		return
-	}
-	item := models.RouteStop{RouteID: id, StopName: updates["stop_name"].(string), StopOrder: *req.StopOrder,
-		ArrivalOffset: updates["arrival_offset"].(string), Address: req.Address, Latitude: req.Latitude,
-		Longitude: req.Longitude, GooglePlaceID: req.GooglePlaceID}
-	db := config.DB.WithContext(c.Request.Context())
-	var view routeStopView
-	err = db.Transaction(func(tx *gorm.DB) error {
-		if _, err := findRoute(tx, id, false); err != nil {
-			return err
-		}
-		if err := tx.Create(&item).Error; err != nil {
-			return err
-		}
-		var err error
-		view, err = findRouteStop(tx, id, item.StopID)
-		return err
-	})
-	if err != nil {
-		routeError(c, err)
-		return
-	}
-	pkg.OKWithStatus(c, http.StatusCreated, view)
-}
-
-// @Summary Update Route Stop
-// @Description Access: ADMIN.
-// @Security BearerAuth
-// @Tags Route stops
-// @Produce json
-// @Accept json
-// @Param request body handlers.routeStopRequest true "Request body"
-// @Param id path int true "id"
-// @Param stopId path int true "stopId"
-// @Success 200 {object} pkg.Response{data=routeStopView} "Success"
-// @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
-// @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
-// @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
-// @Router /api/v1/routes/{id}/stops/{stopId} [put]
-func UpdateRouteStop(c *gin.Context) {
-	id, ok := routeParamID(c, "id")
-	if !ok {
-		return
-	}
-	stopID, ok := routeParamID(c, "stopId")
-	if !ok {
-		return
-	}
-	var req routeStopRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
-		routeBadRequest(c, "Invalid stop")
-		return
-	}
-	updates, err := stopUpdates(req, false)
-	if err != nil {
-		routeBadRequest(c, err.Error())
-		return
-	}
-	db := config.DB.WithContext(c.Request.Context())
-	var view routeStopView
-	err = db.Transaction(func(tx *gorm.DB) error {
-		result := tx.Model(&models.RouteStop{}).Where("route_id = ? AND stop_id = ?", id, stopID).Updates(updates)
-		if result.Error != nil {
-			return result.Error
-		}
-		if result.RowsAffected == 0 {
-			return gorm.ErrRecordNotFound
-		}
-		var err error
-		view, err = findRouteStop(tx, id, stopID)
-		return err
-	})
-	if err != nil {
-		routeError(c, err)
-		return
-	}
-	pkg.OK(c, view)
-}
-
-// The row lock prevents a booking from being inserted while the stop is deleted.
-// @Summary Delete Route Stop
-// @Description Access: ADMIN.
-// @Security BearerAuth
-// @Tags Route stops
-// @Produce json
-// @Param id path int true "id"
-// @Param stopId path int true "stopId"
-// @Success 200 {object} pkg.Response "Success"
-// @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
-// @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
-// @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
-// @Router /api/v1/routes/{id}/stops/{stopId} [delete]
-func DeleteRouteStop(c *gin.Context) {
-	id, ok := routeParamID(c, "id")
-	if !ok {
-		return
-	}
-	stopID, ok := routeParamID(c, "stopId")
-	if !ok {
-		return
-	}
-	err := config.DB.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
-		var stop struct{ StopID int }
-		if err := tx.Table("route_stop").Select("stop_id").Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("route_id = ? AND stop_id = ?", id, stopID).Take(&stop).Error; err != nil {
-			return err
-		}
-		var count int64
-		if err := tx.Model(&models.Booking{}).Where("boarding_stop_id = ? OR dropoff_stop_id = ?", stopID, stopID).Count(&count).Error; err != nil {
-			return err
-		}
-		if count > 0 {
-			return newAuthErr(http.StatusConflict, "STOP_IN_USE", "Stop is used by a booking")
-		}
-		return tx.Where("route_id = ? AND stop_id = ?", id, stopID).Delete(&models.RouteStop{}).Error
-	})
-	if err != nil {
-		routeError(c, err)
-		return
-	}
-	pkg.OK(c, gin.H{"message": "Stop deleted"})
 }

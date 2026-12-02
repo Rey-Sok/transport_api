@@ -121,9 +121,9 @@ const (
 type PaymentStatus string
 
 const (
-	PaymentStatusPending           PaymentStatus = "pending"
-	PaymentStatusPaid              PaymentStatus = "paid"
-	PaymentStatusFailed            PaymentStatus = "failed"
-	PaymentStatusRefunded          PaymentStatus = "refunded"
-	PaymentStatusPartiallyRefunded PaymentStatus = "partially_refunded"
+	PaymentPending  PaymentStatus = "PENDING"
+	PaymentPaid     PaymentStatus = "PAID"
+	PaymentFailed   PaymentStatus = "FAILED"
+	PaymentExpired  PaymentStatus = "EXPIRED"
+	PaymentRefunded PaymentStatus = "REFUNDED"
 )

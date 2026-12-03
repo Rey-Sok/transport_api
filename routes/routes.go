@@ -136,6 +136,7 @@ func SetupRoutes(route *gin.Engine) {
 			passenger.Use(auth.RequireAdmin())
 			{
 				passenger.GET("/passengers", handlers.GetAllPassenger)
+				passenger.GET("/passenger/:id", handlers.GetPassengerByID)
 				passenger.POST("/passenger", handlers.CreatePassenger)
 				passenger.PUT("/passenger/:id", handlers.UpdatePassenger)
 				passenger.DELETE("/passenger/:id", handlers.DeletePassenger)

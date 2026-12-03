@@ -2,20 +2,26 @@ basePath: /
 definitions:
   handlers.CreatePassengerRequest:
     properties:
+      date_of_birth:
+        type: string
       email:
         type: string
       first_name:
+        maxLength: 50
         type: string
       gender:
         $ref: '#/definitions/models.Gender'
       last_name:
+        maxLength: 50
         type: string
       nationality:
+        maxLength: 50
         type: string
       password:
-        minLength: 6
+        minLength: 8
         type: string
       phone_number:
+        maxLength: 20
         type: string
     required:
     - email
@@ -161,19 +167,26 @@ definitions:
     type: object
   handlers.UpdatePassengerRequest:
     properties:
+      date_of_birth:
+        type: string
       email:
         type: string
       first_name:
+        maxLength: 50
         type: string
       gender:
         type: string
       last_name:
+        maxLength: 50
         type: string
       nationality:
+        maxLength: 50
         type: string
       password:
+        minLength: 8
         type: string
       phone_number:
+        maxLength: 20
         type: string
     type: object
   handlers.authChangePasswordReq:
@@ -226,6 +239,8 @@ definitions:
     type: object
   handlers.authRegisterReq:
     properties:
+      date_of_birth:
+        type: string
       email:
         maxLength: 255
         type: string
@@ -287,6 +302,8 @@ definitions:
     type: object
   handlers.authUpdateProfileReq:
     properties:
+      date_of_birth:
+        type: string
       first_name:
         maxLength: 50
         type: string
@@ -837,6 +854,8 @@ definitions:
       auth_provider_id:
         type: string
       created_at:
+        type: string
+      date_of_birth:
         type: string
       email:
         type: string
@@ -1959,6 +1978,10 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "409":
+          description: Email already registered
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
       security:
       - BearerAuth: []
       summary: Create Passenger
@@ -1968,7 +1991,7 @@ paths:
     delete:
       description: 'Access: ADMIN.'
       parameters:
-      - description: id
+      - description: Passenger ID
         in: path
         name: id
         required: true
@@ -1980,10 +2003,6 @@ paths:
           description: Success
           schema:
             $ref: '#/definitions/pkg.Response'
-        "400":
-          description: Invalid request
-          schema:
-            $ref: '#/definitions/handlers.SwaggerErrorResponse'
         "401":
           description: Authentication required
           schema:
@@ -1992,9 +2011,50 @@ paths:
           description: Access denied
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "404":
+          description: Passenger not found
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
       security:
       - BearerAuth: []
       summary: Delete Passenger
+      tags:
+      - Passengers
+    get:
+      description: 'Access: ADMIN.'
+      parameters:
+      - description: Passenger ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Success
+          schema:
+            allOf:
+            - $ref: '#/definitions/pkg.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/models.Passenger'
+              type: object
+        "401":
+          description: Authentication required
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "403":
+          description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "404":
+          description: Passenger not found
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get Passenger by ID
       tags:
       - Passengers
     put:
@@ -2008,7 +2068,7 @@ paths:
         required: true
         schema:
           $ref: '#/definitions/handlers.UpdatePassengerRequest'
-      - description: id
+      - description: Passenger ID
         in: path
         name: id
         required: true
@@ -2035,6 +2095,10 @@ paths:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
         "403":
           description: Access denied
+          schema:
+            $ref: '#/definitions/handlers.SwaggerErrorResponse'
+        "404":
+          description: Passenger not found
           schema:
             $ref: '#/definitions/handlers.SwaggerErrorResponse'
       security:

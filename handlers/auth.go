@@ -38,6 +38,7 @@ type authRegisterReq struct {
 	PhoneNumber *string `json:"phone_number" binding:"omitempty,max=20"`
 	Gender      *string `json:"gender" binding:"omitempty,oneof=MALE FEMALE OTHER"`
 	Nationality *string `json:"nationality" binding:"omitempty,max=50"`
+	DateOfBirth *string `json:"date_of_birth" binding:"omitempty,datetime=2006-01-02"`
 }
 
 type authLoginReq struct {
@@ -57,6 +58,7 @@ type authUpdateProfileReq struct {
 	PhoneNumber  *string `json:"phone_number" binding:"omitempty,max=20"`
 	Gender       *string `json:"gender" binding:"omitempty,oneof=MALE FEMALE OTHER"`
 	Nationality  *string `json:"nationality" binding:"omitempty,max=50"`
+	DateOfBirth  *string `json:"date_of_birth" binding:"omitempty,datetime=2006-01-02"`
 	ProfileImage *string `json:"profile_image" binding:"omitempty,max=255"`
 }
 
@@ -312,6 +314,14 @@ func (h *AuthHandler) RegisterPassenger(c *gin.Context) {
 	if req.Gender != nil {
 		g := models.Gender(*req.Gender)
 		p.Gender = &g
+	}
+	if req.DateOfBirth != nil && *req.DateOfBirth != "" {
+		dob, err := time.Parse("2006-01-02", *req.DateOfBirth)
+		if err != nil {
+			authFail(c, newAuthErr(400, "validation_error", "Invalid date of birth format. Use YYYY-MM-DD"))
+			return
+		}
+		p.DateOfBirth = &dob
 	}
 
 	var tokens *authTokenPair
@@ -696,6 +706,14 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 		if req.Nationality != nil {
 			updates["nationality"] = *req.Nationality
 		}
+		if req.DateOfBirth != nil && *req.DateOfBirth != "" {
+			dob, err := time.Parse("2006-01-02", *req.DateOfBirth)
+			if err != nil {
+				authFail(c, newAuthErr(400, "validation_error", "Invalid date of birth format. Use YYYY-MM-DD"))
+				return
+			}
+			updates["date_of_birth"] = dob
+		}
 		if req.ProfileImage != nil {
 			updates["profile_image"] = *req.ProfileImage
 		}
@@ -705,7 +723,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 		}
 
 	case userTypeStaff:
-		if req.Gender != nil || req.Nationality != nil || req.ProfileImage != nil {
+		if req.Gender != nil || req.Nationality != nil || req.DateOfBirth != nil || req.ProfileImage != nil {
 			authFail(c, newAuthErr(400, "field_not_allowed",
 				"Staff can only update first_name, last_name and phone_number"))
 			return

@@ -62,6 +62,7 @@ type Passenger struct {
 	Email          string        `gorm:"column:email;uniqueIndex" json:"email"`
 	PasswordHash   *string       `gorm:"column:password_hash" json:"-"`
 	PhoneNumber    *string       `gorm:"column:phone_number" json:"phone_number,omitempty"`
+	DateOfBirth    *time.Time    `gorm:"column:date_of_birth" json:"date_of_birth,omitempty"`
 	AuthProvider   AuthProvider  `gorm:"column:auth_provider;default:local" json:"auth_provider"`
 	AuthProviderID *string       `gorm:"column:auth_provider_id" json:"auth_provider_id,omitempty"`
 	ProfileImage   *string       `gorm:"column:profile_image" json:"profile_image,omitempty"`

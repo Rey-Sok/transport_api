@@ -1502,11 +1502,79 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/handlers.SwaggerErrorResponse"
                         }
+                    },
+                    "409": {
+                        "description": "Email already registered",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
                     }
                 }
             }
         },
         "/api/v1/passenger/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Access: ADMIN.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Passengers"
+                ],
+                "summary": "Get Passenger by ID",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "Passenger ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Success",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/pkg.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/models.Passenger"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Authentication required",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Access denied",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Passenger not found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
+                    }
+                }
+            },
             "put": {
                 "security": [
                     {
@@ -1536,7 +1604,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "integer",
-                        "description": "id",
+                        "description": "Passenger ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1578,6 +1646,12 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/handlers.SwaggerErrorResponse"
                         }
+                    },
+                    "404": {
+                        "description": "Passenger not found",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
                     }
                 }
             },
@@ -1598,7 +1672,7 @@ const docTemplate = `{
                 "parameters": [
                     {
                         "type": "integer",
-                        "description": "id",
+                        "description": "Passenger ID",
                         "name": "id",
                         "in": "path",
                         "required": true
@@ -1611,12 +1685,6 @@ const docTemplate = `{
                             "$ref": "#/definitions/pkg.Response"
                         }
                     },
-                    "400": {
-                        "description": "Invalid request",
-                        "schema": {
-                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
-                        }
-                    },
                     "401": {
                         "description": "Authentication required",
                         "schema": {
@@ -1625,6 +1693,12 @@ const docTemplate = `{
                     },
                     "403": {
                         "description": "Access denied",
+                        "schema": {
+                            "$ref": "#/definitions/handlers.SwaggerErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Passenger not found",
                         "schema": {
                             "$ref": "#/definitions/handlers.SwaggerErrorResponse"
                         }
@@ -4894,27 +4968,34 @@ const docTemplate = `{
                 "password"
             ],
             "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
                 "first_name": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "gender": {
                     "$ref": "#/definitions/models.Gender"
                 },
                 "last_name": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "nationality": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "password": {
                     "type": "string",
-                    "minLength": 6
+                    "minLength": 8
                 },
                 "phone_number": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20
                 }
             }
         },
@@ -5132,26 +5213,34 @@ const docTemplate = `{
         "handlers.UpdatePassengerRequest": {
             "type": "object",
             "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string"
                 },
                 "first_name": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "gender": {
                     "type": "string"
                 },
                 "last_name": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "nationality": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 50
                 },
                 "password": {
-                    "type": "string"
+                    "type": "string",
+                    "minLength": 8
                 },
                 "phone_number": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 20
                 }
             }
         },
@@ -5234,6 +5323,9 @@ const docTemplate = `{
                 "password"
             ],
             "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
                 "email": {
                     "type": "string",
                     "maxLength": 255
@@ -5318,6 +5410,9 @@ const docTemplate = `{
                 "last_name"
             ],
             "properties": {
+                "date_of_birth": {
+                    "type": "string"
+                },
                 "first_name": {
                     "type": "string",
                     "maxLength": 50
@@ -6123,6 +6218,9 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "created_at": {
+                    "type": "string"
+                },
+                "date_of_birth": {
                     "type": "string"
                 },
                 "email": {

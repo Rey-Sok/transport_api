@@ -16,6 +16,35 @@ import (
 	"gorm.io/gorm/clause"
 )
 
+// GetPassengerByID retrieves a single passenger by ID
+// @Summary Get Passenger by ID
+// @Description Access: ADMIN.
+// @Security BearerAuth
+// @Tags Passengers
+// @Produce json
+// @Param id path int true "Passenger ID"
+// @Success 200 {object} pkg.Response{data=models.Passenger} "Success"
+// @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
+// @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
+// @Failure 404 {object} handlers.SwaggerErrorResponse "Passenger not found"
+// @Router /api/v1/passenger/{id} [get]
+func GetPassengerByID(c *gin.Context) {
+	id := c.Param("id")
+
+	var passenger models.Passenger
+
+	if err := config.DB.WithContext(c.Request.Context()).First(&passenger, id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Passenger not found")
+			return
+		}
+		pkg.Fail(c, http.StatusInternalServerError, "DATABASE_ERROR", "Failed to get passenger")
+		return
+	}
+
+	pkg.OK(c, passenger)
+}
+
 // getAll
 // @Summary Get All Passenger
 // @Description Access: ADMIN.
@@ -81,16 +110,17 @@ func GetAllPassenger(c *gin.Context) {
 
 // ---------- dto ----------------
 type CreatePassengerRequest struct {
-	FirstName   string         `json:"first_name" binding:"required"`
-	LastName    string         `json:"last_name" binding:"required"`
+	FirstName   string         `json:"first_name" binding:"required,max=50"`
+	LastName    string         `json:"last_name" binding:"required,max=50"`
 	Gender      *models.Gender `json:"gender"`
-	Nationality *string        `json:"nationality"`
+	Nationality *string        `json:"nationality" binding:"omitempty,max=50"`
 	Email       string         `json:"email" binding:"required,email"`
-	Password    string         `json:"password" binding:"required,min=6"`
-	PhoneNumber *string        `json:"phone_number"`
+	Password    string         `json:"password" binding:"required,min=8"`
+	PhoneNumber *string        `json:"phone_number" binding:"omitempty,max=20"`
+	DateOfBirth *string        `json:"date_of_birth" binding:"omitempty,datetime=2006-01-02"`
 }
 
-// create passanger
+// create passenger
 // @Summary Create Passenger
 // @Description Access: ADMIN.
 // @Security BearerAuth
@@ -102,6 +132,7 @@ type CreatePassengerRequest struct {
 // @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
 // @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
 // @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
+// @Failure 409 {object} handlers.SwaggerErrorResponse "Email already registered"
 // @Router /api/v1/passenger [post]
 func CreatePassenger(c *gin.Context) {
 	var req CreatePassengerRequest
@@ -156,7 +187,20 @@ func CreatePassenger(c *gin.Context) {
 		Status:       models.AccountStatus("active"),
 	}
 
-	// 5. Create passenger
+	// 5. Parse date of birth if provided
+	if req.DateOfBirth != nil && *req.DateOfBirth != "" {
+		dob, err := time.Parse("2006-01-02", *req.DateOfBirth)
+		if err != nil {
+			pkg.Fail(c, http.StatusBadRequest,
+				"INVALID_DATE",
+				"Date of birth must be in YYYY-MM-DD format",
+			)
+			return
+		}
+		passenger.DateOfBirth = &dob
+	}
+
+	// 6. Create passenger
 	err = config.DB.WithContext(c.Request.Context()).
 		Create(&passenger).Error
 
@@ -178,19 +222,20 @@ func CreatePassenger(c *gin.Context) {
 		return
 	}
 
-	// 6. Return success response
+	// 7. Return success response
 	pkg.OKWithStatus(c, http.StatusCreated, passenger)
 }
 
 // -----------dto Update Passenger ---------
 type UpdatePassengerRequest struct {
-	FirstName   *string `json:"first_name"`
-	LastName    *string `json:"last_name"`
+	FirstName   *string `json:"first_name" binding:"omitempty,max=50"`
+	LastName    *string `json:"last_name" binding:"omitempty,max=50"`
 	Gender      *string `json:"gender"`
-	Nationality *string `json:"nationality"`
-	Email       *string `json:"email"`
-	PhoneNumber *string `json:"phone_number"`
-	Password    *string `json:"password"`
+	Nationality *string `json:"nationality" binding:"omitempty,max=50"`
+	Email       *string `json:"email" binding:"omitempty,email"`
+	PhoneNumber *string `json:"phone_number" binding:"omitempty,max=20"`
+	DateOfBirth *string `json:"date_of_birth" binding:"omitempty,datetime=2006-01-02"`
+	Password    *string `json:"password" binding:"omitempty,min=8"`
 }
 
 // update passenger
@@ -201,11 +246,12 @@ type UpdatePassengerRequest struct {
 // @Produce json
 // @Accept json
 // @Param request body handlers.UpdatePassengerRequest true "Request body"
-// @Param id path int true "id"
+// @Param id path int true "Passenger ID"
 // @Success 200 {object} pkg.Response{data=models.Passenger} "Success"
 // @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
 // @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
 // @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
+// @Failure 404 {object} handlers.SwaggerErrorResponse "Passenger not found"
 // @Router /api/v1/passenger/{id} [put]
 func UpdatePassenger(c *gin.Context) {
 	// Find passenger by ID from URL parameter.
@@ -216,7 +262,11 @@ func UpdatePassenger(c *gin.Context) {
 
 	// Find passenger by ID
 	if err := config.DB.First(&passenger, id).Error; err != nil {
-		pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Passenger not found")
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Passenger not found")
+			return
+		}
+		pkg.Fail(c, http.StatusInternalServerError, "DATABASE_ERROR", "Failed to fetch passenger")
 		return
 	}
 
@@ -232,27 +282,49 @@ func UpdatePassenger(c *gin.Context) {
 	updates := map[string]interface{}{}
 
 	if input.FirstName != nil && *input.FirstName != "" {
-		updates["first_name"] = *input.FirstName
+		updates["first_name"] = strings.TrimSpace(*input.FirstName)
 	}
 
 	if input.LastName != nil && *input.LastName != "" {
-		updates["last_name"] = *input.LastName
+		updates["last_name"] = strings.TrimSpace(*input.LastName)
 	}
 
-	if input.Gender != nil && *input.Gender != "" {
+	if input.Gender != nil {
 		updates["gender"] = *input.Gender
 	}
 
-	if input.Nationality != nil && *input.Nationality != "" {
+	if input.Nationality != nil {
 		updates["nationality"] = *input.Nationality
 	}
 
 	if input.Email != nil && *input.Email != "" {
-		updates["email"] = *input.Email
+		updates["email"] = strings.ToLower(strings.TrimSpace(*input.Email))
 	}
 
-	if input.PhoneNumber != nil && *input.PhoneNumber != "" {
+	if input.PhoneNumber != nil {
 		updates["phone_number"] = *input.PhoneNumber
+	}
+
+	if input.DateOfBirth != nil && *input.DateOfBirth != "" {
+		dob, err := time.Parse("2006-01-02", *input.DateOfBirth)
+		if err != nil {
+			pkg.Fail(c, http.StatusBadRequest, "INVALID_DATE", "Date of birth must be in YYYY-MM-DD format")
+			return
+		}
+		updates["date_of_birth"] = dob
+	}
+
+	if input.Password != nil && *input.Password != "" {
+		hashedPassword, err := bcrypt.GenerateFromPassword(
+			[]byte(*input.Password),
+			bcrypt.DefaultCost,
+		)
+		if err != nil {
+			pkg.Fail(c, http.StatusInternalServerError, "PASSWORD_ERROR", "Failed to secure password")
+			return
+		}
+		passwordHash := string(hashedPassword)
+		updates["password_hash"] = passwordHash
 	}
 
 	// Update database
@@ -262,18 +334,14 @@ func UpdatePassenger(c *gin.Context) {
 			if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&current, id).Error; err != nil {
 				return err
 			}
-			if input.Email != nil && *input.Email != "" && !strings.EqualFold(current.Email, *input.Email) {
-				if err := tx.Model(&models.PasswordResetToken{}).Where("passenger_id = ? AND used_at IS NULL", current.PassengerID).
-					Update("used_at", time.Now()).Error; err != nil {
-					return err
-				}
-				if err := invalidateResetOTPs(tx, userTypePassenger, current.PassengerID); err != nil {
-					return err
-				}
-			}
 			return tx.Model(&current).Updates(updates).Error
 		})
 		if err != nil {
+			var pgErr *pgconn.PgError
+			if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+				pkg.Fail(c, http.StatusConflict, "EMAIL_EXISTS", "Email already in use")
+				return
+			}
 			pkg.Fail(c, http.StatusInternalServerError, "UPDATE_FAILED", "Failed to update passenger")
 			return
 		}
@@ -288,17 +356,17 @@ func UpdatePassenger(c *gin.Context) {
 	pkg.OK(c, passenger)
 }
 
-// delete passanger
+// delete passenger
 // @Summary Delete Passenger
 // @Description Access: ADMIN.
 // @Security BearerAuth
 // @Tags Passengers
 // @Produce json
-// @Param id path int true "id"
+// @Param id path int true "Passenger ID"
 // @Success 200 {object} pkg.Response "Success"
 // @Failure 401 {object} handlers.SwaggerErrorResponse "Authentication required"
 // @Failure 403 {object} handlers.SwaggerErrorResponse "Access denied"
-// @Failure 400 {object} handlers.SwaggerErrorResponse "Invalid request"
+// @Failure 404 {object} handlers.SwaggerErrorResponse "Passenger not found"
 // @Router /api/v1/passenger/{id} [delete]
 func DeletePassenger(c *gin.Context) {
 	id := c.Param("id")
@@ -307,7 +375,11 @@ func DeletePassenger(c *gin.Context) {
 
 	// Find passenger
 	if err := config.DB.First(&passenger, id).Error; err != nil {
-		pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Passenger not found")
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			pkg.Fail(c, http.StatusNotFound, "NOT_FOUND", "Passenger not found")
+			return
+		}
+		pkg.Fail(c, http.StatusInternalServerError, "DATABASE_ERROR", "Failed to fetch passenger")
 		return
 	}
 
